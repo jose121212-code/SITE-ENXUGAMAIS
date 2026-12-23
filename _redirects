@@ -2,6 +2,5 @@
 /c          /contato.html               302!
 /cartao     /contato.html               302!
 /todos      /produto.html?todos=1       302!
-/catalogo   /catalogo.pdf               302!
 /p/:slug    /produto.html?m=:slug       302!
 /whatsapp   https://wa.me/5583999739293?text=Ol%C3%A1!%20Vim%20pela%20placa%20da%20Enxuga%2B%20e%20quero%20atendimento.   302!

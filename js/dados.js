@@ -131,3 +131,10 @@ const FICHA = {
 const slug = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 MODELOS.forEach(m => { m.slug = slug(m.nome); m.ficha = FICHA[m.nome]; });
 console.assert(MODELOS.every(m => m.ficha), 'modelo sem ficha técnica');
+// Fotos de cada modelo no catálogo: uma por cor; quem não tem cores mostra até 8 fotos. n = posição na galeria (g/)
+MODELOS.forEach(m => {
+  const nomeadas = m.cores.filter(c => c.cor);
+  const uma = (c, n) => ({ i: c.i, n, cor: c.cor, foto: `fotos/catalogo/${c.i}-${n}.webp` });
+  m.fotos = nomeadas.length > 1 ? nomeadas.map(c => uma(c, 0)) : Array.from({ length: Math.min(8, m.cores[0].g) }, (_, n) => uma(m.cores[0], n));
+  if (nomeadas.length > 1 && nomeadas.length < 4) m.fotos.push(...nomeadas.filter(c => c.g > 1).map(c => uma(c, 1)));
+});
