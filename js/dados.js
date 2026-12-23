@@ -119,13 +119,13 @@ const PRODUTOS = [
   {"n": "Rede Amazonas Rosa com preto", "c": "redes", "s": "amazonas", "k": "rede-amazonas-rosa-com-preto", "g": 5},
   {"n": "Rede Amazonas Roxo com preto", "c": "redes", "s": "amazonas", "k": "rede-amazonas-roxo-com-preto", "g": 6},
   {"n": "Rede Amazonas Verde com preto", "c": "redes", "s": "amazonas", "k": "rede-amazonas-verde-com-preto", "g": 6},
-  {"n": "Rede Sol a Sol Bordada Cinza", "c": "redes", "s": "sol-a-sol", "k": "rede-sol-a-sol-bordada-cinza", "g": 6},
-  {"n": "Rede Sol a Sol Bordada Laranja", "c": "redes", "s": "sol-a-sol", "k": "rede-sol-a-sol-bordada-laranja", "g": 5},
-  {"n": "Rede Sol a Sol Bordada Marrom", "c": "redes", "s": "sol-a-sol", "k": "rede-sol-a-sol-bordada-marrom", "g": 6}
+  {"n": "Rede Sola a Sol Bordada Cinza", "c": "redes", "s": "sola-a-sol", "k": "rede-sola-a-sol-bordada-cinza", "g": 6},
+  {"n": "Rede Sola a Sol Bordada Laranja", "c": "redes", "s": "sola-a-sol", "k": "rede-sola-a-sol-bordada-laranja", "g": 5},
+  {"n": "Rede Sola a Sol Bordada Marrom", "c": "redes", "s": "sola-a-sol", "k": "rede-sola-a-sol-bordada-marrom", "g": 6}
 ];
 const CATEGORIAS = {
   mantas: ['Mantas', ['Manta Uga', 'Manta Oslo', 'Manta Tijolinho', 'Manta Crochê', 'Xale King', 'Xale Casal']],
-  redes: ['Redes', ['Rede Tijubana', 'Rede Jeans Top', 'Rede Indiana', 'Rede Bucho de Boi', 'Rede Cinzão', 'Rede Amazonas', 'Rede Estrela Guia', 'Rede Jeans Simples', 'Rede Sol a Sol Bordada']],
+  redes: ['Redes', ['Rede Tijubana', 'Rede Jeans Top', 'Rede Indiana', 'Rede Bucho de Boi', 'Rede Cinzão', 'Rede Amazonas', 'Rede Estrela Guia', 'Rede Jeans Simples', 'Rede Sola a Sol Bordada']],
   panos: ['Panos de prato', ['Pano de prato 45x75', 'Pano de prato 45x85', 'Pano de prato 70x90', 'Kit Semaninha']],
   toalhas: ['Toalhas', ['Toalha Elegance', 'Toalha Lírios', 'Toalha Paixão', 'Toalha Julietti', 'Toalha Amor', 'Toalha Folha', 'Toalha Manhattan', 'Toalha de Rosto Amor']],
 };
@@ -154,7 +154,7 @@ const FICHA = {
   'Rede Amazonas': { gramatura: 'XX g/m²', medidas: 'XX x YY cm', composicao: 'XX% algodão', fardo: 'XX peças' },
   'Rede Estrela Guia': { gramatura: 'XX g/m²', medidas: 'XX x YY cm', composicao: 'XX% algodão', fardo: 'XX peças' },
   'Rede Jeans Simples': { gramatura: 'XX g/m²', medidas: 'XX x YY cm', composicao: 'XX% algodão', fardo: 'XX peças' },
-  'Rede Sol a Sol Bordada': { gramatura: 'XX g/m²', medidas: 'XX x YY cm', composicao: 'XX% algodão', fardo: 'XX peças' },
+  'Rede Sola a Sol Bordada': { gramatura: 'XX g/m²', medidas: 'XX x YY cm', composicao: 'XX% algodão', fardo: 'XX peças' },
   'Pano de prato 45x75': { gramatura: 'XX g/m²', medidas: 'XX x YY cm', composicao: 'XX% algodão', fardo: 'XX peças' },
   'Pano de prato 45x85': { gramatura: 'XX g/m²', medidas: 'XX x YY cm', composicao: 'XX% algodão', fardo: 'XX peças' },
   'Pano de prato 70x90': { gramatura: 'XX g/m²', medidas: 'XX x YY cm', composicao: 'XX% algodão', fardo: 'XX peças' },
