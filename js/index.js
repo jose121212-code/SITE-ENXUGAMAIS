@@ -9,7 +9,7 @@
     a.target = '_blank'; a.rel = 'noopener';
   });
   // As outras fotos da abertura só baixam depois que a página terminou de carregar
-  addEventListener('load', () => document.querySelectorAll('[data-foto]').forEach(d => d.style.setProperty('--img', `url(${d.dataset.foto}-${innerWidth * devicePixelRatio > 900 ? 1600 : 800}.webp)`)));
+  addEventListener('load', () => document.querySelectorAll('[data-foto]').forEach(d => d.style.setProperty('--img', `url(${new URL(`${d.dataset.foto}-${innerWidth * devicePixelRatio > 900 ? 1600 : 800}.webp`, document.baseURI)})`)));
   document.getElementById('ano').textContent = new Date().getFullYear();
   document.querySelectorAll('.nav a').forEach(a => a.addEventListener('click', () => document.getElementById('menu').checked = false));
 
