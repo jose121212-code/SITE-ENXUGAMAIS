@@ -4,7 +4,7 @@
   const modo = new URLSearchParams(location.search).get('pdf'), PDF = modo !== null, CEL = modo === 'cel';
   document.documentElement.classList.toggle('cel', CEL);
   const SITE = 'https://enxugamais.com';
-  const V = '?v=2'; // mudar quando as fotos forem refeitas, para o navegador do cliente não mostrar as antigas
+  const V = '?v=3'; // mudar quando as fotos forem refeitas, para o navegador do cliente não mostrar as antigas
   // no celular entram as cópias leves das fotos (ferramentas/fotos_celular.py)
   const leve = CEL || (!PDF && innerWidth < 900);
   const arq = src => (leve ? src.replace('fotos/catalogo/', 'fotos/catalogo/m/').replace('-1600', '-800') : src) + V;
@@ -112,11 +112,14 @@
   }
   document.addEventListener('pedido', verPedido);
 
-  // fotos só baixam quando a página está perto
-  const carregar = i => abertas.slice(Math.max(0, i - 1), i + 3).forEach(a => {
-    a.querySelectorAll('[data-src]').forEach(x => { x.onload = x.onerror = () => x.classList.add('ok'); x.src = x.dataset.src; x.removeAttribute('data-src'); });
-    a.querySelectorAll('[data-bg]').forEach(x => { x.style.backgroundImage = `url(${x.dataset.bg})`; x.removeAttribute('data-bg'); });
-  });
+  // baixa primeiro as fotos da página aberta; as vizinhas só depois, para não disputar a internet do celular
+  const baixar = a => Promise.all([...[...a.querySelectorAll('[data-src]')].map(x => new Promise(pronto => {
+    x.onload = x.onerror = () => { x.classList.add('ok'); pronto(); };
+    x.src = x.dataset.src; x.removeAttribute('data-src');
+  })), ...[...a.querySelectorAll('[data-bg]')].map(x => { x.style.backgroundImage = `url(${x.dataset.bg})`; x.removeAttribute('data-bg'); })]);
+  const carregar = async i => {
+    for (const k of [i, i + 1, i - 1, i + 2]) if (abertas[k]) { await baixar(abertas[k]); if (atual !== i) return; }
+  };
 
   // ---- virar páginas ----
   let atual = 0, virando = null;
@@ -170,7 +173,7 @@
 
   if (PDF) {
     document.documentElement.classList.add('pdf');
-    abertas.forEach((_, i) => carregar(i));
+    abertas.forEach(baixar);
     marcarPagina(0); abertas.forEach(a => a.inert = false);
   } else {
     const inicio = paginas.findIndex(p => p.id === location.hash.slice(1));
@@ -199,7 +202,7 @@
   }, { passive: true });
   const ajustar = () => { if (largo.matches) livro.scrollLeft = 0; else livro.scrollTo({ left: atual * livro.clientWidth, behavior: 'instant' }); };
   largo.addEventListener('change', ajustar); addEventListener('resize', ajustar);
-  addEventListener('beforeprint', () => abertas.forEach((_, i) => carregar(i)));
+  addEventListener('beforeprint', () => abertas.forEach(baixar));
 
   // computador: clicar na foto aproxima, e o mouse passeia pelo tecido
   livro.addEventListener('click', e => { const f = e.target.closest('[data-zoom]'); if (f && largo.matches) { f.classList.toggle('perto'); mirar(f, e); } });
