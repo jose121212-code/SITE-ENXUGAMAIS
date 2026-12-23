@@ -14,6 +14,7 @@
 .rv-caps a[aria-current] { font-weight: 500; }
 .rv-ico { display: flex; align-items: center; justify-content: center; gap: 10px; min-width: 44px; min-height: 44px; padding: 0 10px; border: 0; background: none; color: var(--navy); font: 400 1rem var(--font); cursor: pointer; }
 .rv-pdf { display: grid; place-items: center; min-height: 44px; color: var(--navy); white-space: nowrap; }
+.rv-volta { display: flex; align-items: center; gap: 8px; margin-left: 24px; } .rv-volta svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; }
 .rv-ico:hover, .rv-pdf:hover { text-decoration: underline; text-underline-offset: 4px; }
 
 .rv-mesa { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; }
@@ -144,8 +145,8 @@
 }
 @media screen and (max-width: 899px) {
   .rv .header { border-bottom: 0; } .rv .header .wrap { height: 56px; padding: 0 8px 0 14px; gap: 2px; }
-  .rv .brand { margin-right: auto; } .rv .brand img { height: 36px; }
-  .rv-pdf { order: 1; padding: 0 8px; }
+  .rv .brand img { height: 32px; } .rv-pdf.rv-volta { order: 0; margin: 0 auto 0 4px; } .rv-volta svg { width: 18px; }
+  .rv-pdf { order: 1; padding: 0 8px; } .rv-baixar { display: none; }
   .rv-caps { position: fixed; z-index: 5; top: 56px; left: 0; right: 0; height: 44px; margin: 0; background: #fff; border-bottom: 1px solid var(--linha); }
   .rv-caps a { flex: 1 1 auto; padding: 0 6px; font-size: 1rem; white-space: nowrap; }
   .rv-mesa { margin-top: 44px; align-items: stretch; }
