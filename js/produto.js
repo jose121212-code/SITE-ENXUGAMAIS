@@ -44,7 +44,7 @@
     main.replaceChildren(img, h1, sub,
       op('um', `Ver características d${artigo(m)} ${m.nome}`, 'Fotos, cores, ficha técnica e avaliações', () => ir({ m: m.slug, ver: 1 })),
       op('todos', 'Ver características de todos os produtos', 'Mantas, redes, panos de prato e toalhas', () => ir({ todos: 1 })),
-      op('pdf', 'Baixar catálogo digital', 'PDF com todos os modelos e cores', 'catalogo.pdf'));
+      op('pdf', 'Baixar catálogo digital', 'PDF com todos os modelos e cores', innerWidth < 900 ? 'catalogo-celular.pdf' : 'catalogo.pdf'));
   }
 
   function detalhe(m) {

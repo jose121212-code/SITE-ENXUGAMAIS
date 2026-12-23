@@ -21,6 +21,8 @@
 .rv-livro { position: relative; }
 .aberta { container-type: size; overflow: hidden; background: #fff; color: var(--ink); display: grid; grid-template-columns: 1fr 1fr; }
 .aberta > img { width: 100%; height: 100%; min-height: 0; object-fit: cover; }
+/* a foto só aparece inteira: nada de meia foto enquanto baixa */
+@media screen { .rv-livro img[data-src], .rv-livro .aberta > img, .foto > img, .t-ind img { opacity: 0; transition: opacity .3s, transform .35s; } .rv-livro .aberta img.ok { opacity: 1; } }
 .aberta h2 { margin: 0; font-family: var(--font); font-weight: 500; line-height: 1.08; letter-spacing: -.01em; color: var(--navy); text-wrap: balance; }
 .so-pdf { display: none; }
 
@@ -154,7 +156,7 @@
   .rv-livro { flex: 1; min-width: 0; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
   .rv-livro::-webkit-scrollbar { display: none; }
   .aberta { flex: 0 0 100%; position: relative; overflow-y: auto; scrollbar-width: none; scroll-snap-align: start; scroll-snap-stop: always; }
-  .foto { position: sticky; top: 0; z-index: 2; }
+  .foto { position: sticky; top: -18cqb; z-index: 2; } /* ao rolar, a foto encolhe e sobra espaço para as cores */
   .ficha { overflow: visible; justify-content: flex-start; gap: 14px; padding: 16px 16px 24px; }
   .ficha h2 { font-size: 1.7rem; }
   .linhas, .linhas:is(.l2, .l3, .l4, .l5) { grid-template-columns: none; } .linhas li, .linhas:is(.l2, .l3, .l4, .l5) li { --alto: 60px; }
@@ -171,6 +173,8 @@
   .rv-lista { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); padding: 4px 16px 24px; } .rv-busca { padding: 14px 16px; }
 }
 @media (prefers-reduced-motion: reduce) { .rv, .rv * { transition: none !important; } .rv-indice[open] { animation: none; } }
+
+@media screen and (max-width: 350px) { .rv-dica { display: none; } }
 
 /* PDF: A4 deitado. Papel marfim, foto sangrada de um lado e texto com respiro do outro. */
 @page { size: A4 landscape; margin: 0; }
@@ -204,4 +208,21 @@
   .t-sob { grid-template-columns: minmax(0, 1fr) 150mm; } .t-sob > img { order: 2; } .t-sob h2 { font-size: 15mm; }
   .t-ind { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 9mm; padding: 19mm 20mm; } .t-ind h2 { padding: 5mm 0 3mm; font-size: 7.6mm; } .t-ind ul { min-height: 62mm; padding-top: 2.5mm; } .t-ind li a { display: flex; justify-content: space-between; padding: 1mm 0; font-size: 4.2mm; } .t-ind li span { color: var(--muted); }
   .painel .btn { padding: 4mm 8mm; min-height: 0; font-size: 4.6mm; } .painel .zap { font-size: 8mm; font-weight: 300; } .painel .miudo { font-size: 3.7mm; }
+}
+
+/* PDF em pé (?pdf=cel): uma tela de celular por página, letra grande */
+@page cel { size: 120mm 225mm; margin: 0; }
+@media print {
+  .cel .aberta { page: cel; width: 120mm; height: 224.8mm; grid-template-columns: none; grid-template-rows: minmax(0, 1fr) auto; }
+  .cel .aberta > img { order: 0; }
+  .cel .ficha { padding: 8mm 8mm 6mm; } .cel .ficha h2 { font-size: 10.5mm; font-weight: 400; } .cel .ficha header { margin-bottom: 6mm; } .cel .ficha header p { margin-top: 1mm; font-size: 5mm; }
+  .cel .linhas, .cel .linhas:is(.l2, .l3, .l4, .l5, .l6) { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4mm 3.5mm; } .cel .linhas .ver, .cel .linhas.l13 .ver { font-size: 4.1mm; line-height: 1.15; } .cel .linhas.l13 .ver { font-size: 3.7mm; }
+  .cel .linhas:is(.l3, .l6) { grid-template-columns: repeat(3, minmax(0, 1fr)); } .cel .ver i { margin-bottom: 1.2mm; } .cel .linhas.l13 { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3mm; }
+  .cel .fotos, .cel .l0 + .fotos, .cel .l0 + .fotos:has(> :last-child:is(:nth-child(2), :nth-child(4))) { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3.5mm; } .cel .l3 + .fotos { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 4mm; }
+  .cel .acoes { margin-top: 7mm; padding-top: 4mm; gap: 4mm; font-size: 4.3mm; white-space: nowrap; }
+  .cel .painel { padding: 10mm 9mm; gap: 5mm; } .cel .painel h2 { font-size: 13mm; font-weight: 400; } .cel .painel p { font-size: 5.2mm; line-height: 1.45; }
+  .cel .t-capa .painel { padding: 9mm; } .cel .t-capa .logo { width: 48mm; margin: 0 0 2mm -1.5mm; }
+  .cel .t-cap ul { margin-top: 0; } .cel .t-cap li a { min-height: 11.5mm; font-size: 5.4mm; } .cel .t-cap small { font-size: 4.6mm; }
+  .cel .t-ind { grid-template: repeat(2, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr)); gap: 6mm; padding: 9mm 8mm; } .cel .t-ind h2 { padding: 3mm 0 1.5mm; font-size: 7mm; font-weight: 400; } .cel .t-ind ul { min-height: 52mm; padding-top: 1.5mm; } .cel .t-ind li a { padding: .5mm 0; font-size: 4.6mm; }
+  .cel .painel .btn { padding: 4.5mm 9mm; font-size: 5.6mm; } .cel .painel .miudo { font-size: 4.3mm; }
 }

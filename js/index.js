@@ -167,6 +167,7 @@
 
   // Catálogo: o site não guarda os dados; eles chegam como mensagem no WhatsApp da fábrica.
   // Fora do claude.ai (Netlify) o PDF baixa direto; no claude.ai sai pelo "downloads", e quem não pode baixar recebe pelo WhatsApp.
+  const pdf = innerWidth < 900 ? 'catalogo-celular.pdf' : 'catalogo.pdf';
   const baixador = window.claude?.use ? claude.use('downloads') : Promise.resolve(null);
   $('catForm').addEventListener('submit', async e => {
     e.preventDefault();
@@ -174,13 +175,13 @@
     open(wa(`Olá! Sou ${f.get('nome')}, de ${f.get('cidade')}. Quero receber o catálogo de atacado da Enxuga+. Meu WhatsApp: ${f.get('tel')}.`), '_blank', 'noopener');
     ok.hidden = false; ok.textContent = 'Preparando o catálogo...';
     if (!window.claude?.use) {
-      const a = el('a'); a.href = 'catalogo.pdf'; a.download = 'Catalogo-Enxuga.pdf'; document.body.append(a); a.click(); a.remove();
+      const a = el('a'); a.href = pdf; a.download = 'Catalogo-Enxuga.pdf'; document.body.append(a); a.click(); a.remove();
       ok.textContent = 'Pronto! O download do catálogo começou.'; return;
     }
     const d = await Promise.race([baixador, new Promise(r => setTimeout(r, 4000, null))]);
     if (!d) { ok.textContent = 'Recebemos seu pedido pelo WhatsApp: enviamos o catálogo em PDF por lá.'; return; }
     try {
-      await d.save({ filename: 'Catalogo-Enxuga.pdf', data: await (await fetch('catalogo.pdf')).blob() });
+      await d.save({ filename: 'Catalogo-Enxuga.pdf', data: await (await fetch(pdf)).blob() });
       ok.textContent = 'Pronto! O catálogo foi baixado.';
     } catch (err) {
       ok.textContent = err?.code === 'declined' ? 'Download cancelado. Se preferir, enviamos o PDF pelo WhatsApp.' : 'Não deu para baixar aqui: enviamos o catálogo pelo WhatsApp.';

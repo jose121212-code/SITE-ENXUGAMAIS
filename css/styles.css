@@ -444,6 +444,7 @@ a.contact-card:hover { border-color: var(--pink); transform: translateY(-4px); }
 .ck p a, .texto a, .copy a { text-decoration: underline; }
 .ck div { display: flex; gap: 10px; }
 .ck button { flex: 1; min-height: 44px; font: 500 .9rem var(--font); cursor: pointer; background: #fff; color: var(--navy); border: 1px solid var(--navy); }
+@media (max-width: 600px) { .ck { left: 8px; bottom: 8px; width: calc(100vw - 16px); padding: 12px 14px; font-size: .85rem; line-height: 1.35; } .ck p { margin-bottom: 10px; } }
 .ck button:hover { background: var(--navy); color: #fff; }
 
 /* Páginas fixas de linha, produto e privacidade (geradas por ferramentas/gerar_paginas.js) */

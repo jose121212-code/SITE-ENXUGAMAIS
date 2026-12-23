@@ -1,9 +1,13 @@
 // Catálogo interativo: revista que se folheia. No computador a folha vira; no celular desliza com o dedo.
-// O PDF (ferramentas/catalogo_pdf.py) é a impressão desta mesma página, aberta com ?pdf
+// O PDF (ferramentas/catalogo_pdf.py) é a impressão desta mesma página, aberta com ?pdf (deitado) ou ?pdf=cel (em pé, para celular e WhatsApp)
 {
-  const PDF = new URLSearchParams(location.search).has('pdf');
+  const modo = new URLSearchParams(location.search).get('pdf'), PDF = modo !== null, CEL = modo === 'cel';
+  document.documentElement.classList.toggle('cel', CEL);
   const SITE = 'https://enxugamais.com';
   const V = '?v=2'; // mudar quando as fotos forem refeitas, para o navegador do cliente não mostrar as antigas
+  // no celular entram as cópias leves das fotos (ferramentas/fotos_celular.py)
+  const leve = CEL || (!PDF && innerWidth < 900);
+  const arq = src => (leve ? src.replace('fotos/catalogo/', 'fotos/catalogo/m/').replace('-1600', '-800') : src) + V;
   const $ = id => document.getElementById(id);
   const largo = matchMedia('(min-width: 900px)'), parado = matchMedia('(prefers-reduced-motion: reduce)');
   const esc = s => String(s).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
@@ -19,12 +23,12 @@
   const curto = m => esc(m.nome.replace(/^(Manta|Rede|Toalha) (?!de Rosto)/, '').replace('Pano de prato ', ''));
   const conta = m => m.n < 2 ? '' : `${m.n} ${m.cat === 'panos' ? 'opções' : 'cores'}`;
   // ---- páginas ----
-  const img = (src, alt = '') => `<img data-src="${src}${V}" alt="${esc(alt)}">`;
+  const img = (src, alt = '') => `<img data-src="${arq(src)}" alt="${esc(alt)}">`;
   const mais = (m, cor) => `<div class="mais" data-m="${m.slug}" data-c="${esc(cor)}"><button type="button" data-d="-1" aria-label="Tirar ${esc(m.nome)} ${esc(cor)}">−</button><output></output><button type="button" data-d="1" aria-label="Adicionar ${esc(m.nome)} ${esc(cor)} ao pedido">+</button></div>`;
   // Todo produto usa a mesma página: foto grande de um lado; do outro, uma linha por cor para escolher e somar.
   function produto(m) {
     const cores = m.cores.length > 1 ? m.fotos.filter(f => f.n === 0 && f.cor !== 'Todas as cores') : [], folha = m.cat !== 'panos' ? '-retalhos' : '';
-    const linha = (cor, nome, j, bg, extra = '') => `<li${extra}><button type="button" class="ver" data-foto="${j}"><i data-bg="fotos/catalogo/${m.slug}${bg[0]}.webp${V}" style="${lado(bg[1], bg[2])}"></i><span>${nome}</span></button>${mais(m, cor)}</li>`;
+    const linha = (cor, nome, j, bg, extra = '') => `<li${extra}><button type="button" class="ver" data-foto="${j}"><i data-bg="${arq(`fotos/catalogo/${m.slug}${bg[0]}.webp`)}" style="${lado(bg[1], bg[2])}"></i><span>${nome}</span></button>${mais(m, cor)}</li>`;
     const outras = m.fotos.filter(f => !cores.includes(f) && f.cor !== 'Todas as cores');
     const capa = cores.length && outras.length ? m.fotos.indexOf(outras[0]) : 0; // com poucas cores, abre na foto do produto inteiro
     const linhas = [
@@ -32,7 +36,7 @@
       ...cores.map((f, j) => linha(f.cor, esc(f.cor), m.fotos.indexOf(f), folha ? [folha, cores.length, j] : ['', m.fotos.length, m.fotos.indexOf(f)])),
       ...(cores.length ? [] : [`<li class="toda sem"><span><b>Quantidade</b></span>${mais(m, m.cores[0].cor)}</li>`]),
     ];
-    const fotos = outras.length > 1 ? `<div class="fotos">${outras.map(f => `<button type="button" class="ver" data-foto="${m.fotos.indexOf(f)}" aria-label="Ver foto ${m.fotos.indexOf(f) + 1}"><i data-bg="fotos/catalogo/${m.slug}.webp${V}" style="${lado(m.fotos.length, m.fotos.indexOf(f))}"></i></button>`).join('')}</div>` : '';
+    const fotos = outras.length > 1 ? `<div class="fotos">${outras.map(f => `<button type="button" class="ver" data-foto="${m.fotos.indexOf(f)}" aria-label="Ver foto ${m.fotos.indexOf(f) + 1}"><i data-bg="${arq(`fotos/catalogo/${m.slug}.webp`)}" style="${lado(m.fotos.length, m.fotos.indexOf(f))}"></i></button>`).join('')}</div>` : '';
     return `<div class="foto" data-zoom>${img(m.fotos[capa].foto, m.nome)}</div><div class="ficha"><header><h2>${esc(m.nome)}</h2><p>${conta(m) || CATEGORIAS[m.cat][0]}</p></header>
 <ul class="linhas l${cores.length}">${linhas.join('')}</ul>${fotos}<p class="so-pdf acoes"><a href="${wa(`Olá! Vi ${m.nome} no catálogo e quero o preço de atacado.`)}">Pedir no WhatsApp</a><a href="${SITE}/catalogo#${m.slug}">Ver no catálogo interativo</a><span data-pag="${m.slug}"></span></p></div>`;
   }
@@ -51,8 +55,9 @@
   const livro = $('livro');
   livro.innerHTML = paginas.map(p => `<article class="aberta t-${p.tipo}" id="${p.id}" aria-label="${esc(p.nome)}">${p.html}</article>`).join('');
   livro.querySelectorAll('[data-pag]').forEach(e => { e.textContent = paginas.findIndex(p => p.id === e.dataset.pag) + 1; });
-  if (PDF) livro.querySelectorAll('.t-pro').forEach((a, i) => a.classList.toggle('par', i % 2 === 1)); // a foto alterna de lado
+  if (PDF && !CEL) livro.querySelectorAll('.t-pro').forEach((a, i) => a.classList.toggle('par', i % 2 === 1)); // a foto alterna de lado
   const abertas = [...livro.children], ultima = paginas.length - 1;
+  if (leve) document.querySelector('.rv-pdf[download]').href = 'catalogo-celular.pdf';
   $('pagina').max = ultima;
   $('caps').innerHTML = Object.keys(CAPITULOS).map(c => `<a href="#${c}">${CATEGORIAS[c][0]}</a>`).join('');
 
@@ -61,8 +66,8 @@
     const f = a.querySelector('.foto'), nova = document.createElement('div');
     if (f.dataset.j === String(j)) return;
     f.dataset.j = j; nova.className = 'camada';
-    nova.style.cssText = `background-image:url(fotos/catalogo/${m.slug}.webp${V});${lado(m.fotos.length, j)}`;
-    nova.innerHTML = `<img src="${m.fotos[j].foto}${V}" alt="${esc(`${m.nome}, ${m.fotos[j].cor}`)}">`;
+    nova.style.cssText = `background-image:url(${arq(`fotos/catalogo/${m.slug}.webp`)});${lado(m.fotos.length, j)}`;
+    nova.innerHTML = `<img src="${arq(m.fotos[j].foto)}" alt="${esc(`${m.nome}, ${m.fotos[j].cor}`)}">`;
     f.append(nova);
     nova.animate({ clipPath: ['inset(0 0 100% 0)', 'inset(0)'] }, { duration: parado.matches ? 0 : 420, easing: 'cubic-bezier(.3,.8,.3,1)' }).onfinish = () => { while (nova.previousElementSibling) nova.previousElementSibling.remove(); };
     a.querySelectorAll('.ver').forEach(b => b.classList.toggle('sim', b.dataset.foto === String(j)));
@@ -91,7 +96,7 @@
     const pano = e.target.closest('.ver'); if (pano) return mostrarFoto(a, p.m, +pano.dataset.foto);
   });
   // a foto em alta começa a baixar quando o mouse chega na cor, antes do clique
-  livro.addEventListener('pointerover', e => { const b = e.target.closest('.ver'), p = b && paginas[abertas.indexOf(b.closest('.aberta'))]; if (p) new Image().src = p.m.fotos[b.dataset.foto].foto + V; });
+  livro.addEventListener('pointerover', e => { const b = e.target.closest('.ver'), p = b && paginas[abertas.indexOf(b.closest('.aberta'))]; if (p) new Image().src = arq(p.m.fotos[b.dataset.foto].foto); });
   function verPedido() {
     const n = Pedido.total();
     livro.querySelectorAll('.mais').forEach(d => {
@@ -109,7 +114,7 @@
 
   // fotos só baixam quando a página está perto
   const carregar = i => abertas.slice(Math.max(0, i - 1), i + 3).forEach(a => {
-    a.querySelectorAll('[data-src]').forEach(x => { x.src = x.dataset.src; x.removeAttribute('data-src'); });
+    a.querySelectorAll('[data-src]').forEach(x => { x.onload = x.onerror = () => x.classList.add('ok'); x.src = x.dataset.src; x.removeAttribute('data-src'); });
     a.querySelectorAll('[data-bg]').forEach(x => { x.style.backgroundImage = `url(${x.dataset.bg})`; x.removeAttribute('data-bg'); });
   });
 
@@ -204,7 +209,7 @@
 
   // ---- índice com busca ----
   const lista = $('lista');
-  lista.innerHTML = MODELOS.map(m => `<a href="#${m.slug}"><i data-bg="fotos/catalogo/${m.slug}.webp${V}" style="${lado(m.fotos.length, 0)}"></i><b>${esc(m.nome)}</b><span>${conta(m) || CATEGORIAS[m.cat][0]}</span></a>`).join('');
+  lista.innerHTML = MODELOS.map(m => `<a href="#${m.slug}"><i data-bg="${arq(`fotos/catalogo/${m.slug}.webp`)}" style="${lado(m.fotos.length, 0)}"></i><b>${esc(m.nome)}</b><span>${conta(m) || CATEGORIAS[m.cat][0]}</span></a>`).join('');
   $('abreIndice').addEventListener('click', () => {
     lista.querySelectorAll('[data-bg]').forEach(x => { x.style.backgroundImage = `url(${x.dataset.bg})`; x.removeAttribute('data-bg'); });
     $('indice').showModal();
@@ -215,7 +220,7 @@
     const q = semAcento(e.target.value); let n = 0;
     [...lista.children].forEach((a, i) => {
       const m = MODELOS[i], j = m.fotos.findIndex(f => q && semAcento(f.cor).includes(q)), ok = !q || j >= 0 || semAcento(m.nome + ' ' + CATEGORIAS[m.cat][0]).includes(q);
-      a.hidden = !ok; n += ok; a.firstChild.style.cssText = `background-image:url(fotos/catalogo/${m.slug}.webp${V});${lado(m.fotos.length, Math.max(0, j))}`;
+      a.hidden = !ok; n += ok; a.firstChild.style.cssText = `background-image:url(${arq(`fotos/catalogo/${m.slug}.webp`)});${lado(m.fotos.length, Math.max(0, j))}`;
     });
     $('nada').hidden = n > 0;
   });
