@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fale com a Enxuga+ | Contatos</title>
+<meta name="description" content="Escolha com quem falar na Enxuga+ e na JGC Têxtil: chame no WhatsApp ou salve o contato na agenda.">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet"></noscript>
+<link rel="canonical" href="https://enxugamais.com/contato">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Enxuga+">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="Fale com a Enxuga+ | Contatos">
+<meta property="og:description" content="Fale com a Enxuga+ e a JGC Têxtil pelo WhatsApp.">
+<meta property="og:url" content="https://enxugamais.com/contato">
+<meta property="og:image" content="https://enxugamais.com/fotos/compartilhar.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="paginas.css">
+</head>
+<body class="pg">
+<header class="pg-top"><a href="index.html"><img src="assets/logo.webp" alt="Enxuga+ Ezequiel Dantas" width="900" height="296"></a></header>
+<main class="pg-main">
+  <h1>Fale com a gente</h1>
+  <p class="pg-sub">Escolha um contato para chamar no WhatsApp ou salvar na agenda.</p>
+  <div id="lista"></div>
+</main>
+<footer class="pg-foot"><a href="index.html">Ver o site completo</a> · <a href="produto.html?todos=1">Ver todos os produtos</a></footer>
+<script src="medicao.js" defer></script>
+<script src="dados.js"></script>
+<script>
+{
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+  const lista = document.getElementById('lista');
+  let grupo;
+  for (const c of CONTATOS) {
+    if (c.empresa !== grupo) { grupo = c.empresa; lista.append(el('p', 'ct-grupo', grupo)); }
+    const card = el('div', 'ct'), info = el('div', 'ct-info'), acoes = el('div', 'ct-acoes');
+    info.append(el('strong', '', c.nome), el('span', '', c.tel));
+    const zap = el('a', 'ct-wa', 'WhatsApp');
+    zap.href = `https://wa.me/${c.numero}?text=${encodeURIComponent(`Olá! Vim pela placa da ${c.empresa} e quero atendimento.`)}`;
+    zap.target = '_blank'; zap.rel = 'noopener';
+    const salvar = el('button', 'ct-salvar', 'Salvar na agenda');
+    salvar.type = 'button';
+    salvar.addEventListener('click', () => {
+      // vCard: o celular abre a tela de "adicionar contato" com nome, empresa e número preenchidos
+      const vcf = `BEGIN:VCARD\r\nVERSION:3.0\r\nFN:${c.nome}\r\nORG:${c.empresa}\r\nTEL;TYPE=CELL:+${c.numero}\r\nURL:${location.origin}\r\nEND:VCARD\r\n`;
+      const a = el('a');
+      a.href = URL.createObjectURL(new Blob([vcf], { type: 'text/vcard' }));
+      a.download = `${c.nome}.vcf`;
+      document.body.append(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    });
+    acoes.append(zap, salvar);
+    card.append(info, acoes);
+    lista.append(card);
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,133 @@
+// Dados comuns do site (index.html) e das páginas das placas e cartões (produto.html, contato.html).
+// Para mudar um contato, uma ficha técnica ou o endereço da planilha, é só editar aqui.
+
+// Endereço do "App da Web" do Google Apps Script que grava os cadastros na planilha (veja PLANILHA-GOOGLE.txt).
+// Vazio: o cadastro vai como mensagem de WhatsApp para a Enxuga+.
+const CADASTRO_URL = '';
+
+// Os 4 contatos (placas de QR code/NFC e cartões de visita). numero: DDI + DDD + número, só dígitos.
+const CONTATOS = [
+  { empresa: 'Enxuga+', nome: 'Enxuga+ Atendimento 1', numero: '5583999739293', tel: '(83) 99973-9293' },
+  { empresa: 'Enxuga+', nome: 'Enxuga+ Atendimento 2', numero: '5583921596378', tel: '(83) 92159-6378' },
+  { empresa: 'JGC Têxtil', nome: 'JGC Têxtil Atendimento 1', numero: '558381927138', tel: '(83) 8192-7138' },
+  { empresa: 'JGC Têxtil', nome: 'JGC Têxtil Atendimento 2', numero: '558381639213', tel: '(83) 8163-9213' },
+];
+
+// Gerado a partir de "Fotos Produtos". n = nome, c = página, s = modelo, k = nome do arquivo, g = nº de fotos na galeria
+const PRODUTOS = [
+  {"n": "Manta Uga Todas as cores", "c": "mantas", "s": "uga", "k": "manta-uga-todas-as-cores", "g": 1},
+  {"n": "Manta Uga Amarelo com marrom", "c": "mantas", "s": "uga", "k": "manta-uga-amarelo-com-marrom", "g": 1},
+  {"n": "Manta Uga Azul", "c": "mantas", "s": "uga", "k": "manta-uga-azul", "g": 1},
+  {"n": "Manta Uga Bege", "c": "mantas", "s": "uga", "k": "manta-uga-bege", "g": 1},
+  {"n": "Manta Uga Bege com linhas", "c": "mantas", "s": "uga", "k": "manta-uga-bege-com-linhas", "g": 1},
+  {"n": "Manta Uga Bege escuro", "c": "mantas", "s": "uga", "k": "manta-uga-bege-escuro", "g": 1},
+  {"n": "Manta Uga Cinza", "c": "mantas", "s": "uga", "k": "manta-uga-cinza", "g": 1},
+  {"n": "Manta Uga Cinza com detalhes", "c": "mantas", "s": "uga", "k": "manta-uga-cinza-com-detalhes", "g": 1},
+  {"n": "Manta Uga Marrom", "c": "mantas", "s": "uga", "k": "manta-uga-marrom", "g": 1},
+  {"n": "Manta Uga Marrom xadrez", "c": "mantas", "s": "uga", "k": "manta-uga-marrom-xadrez", "g": 1},
+  {"n": "Manta Uga Preto", "c": "mantas", "s": "uga", "k": "manta-uga-preto", "g": 1},
+  {"n": "Manta Uga Preto com detalhes amarelos", "c": "mantas", "s": "uga", "k": "manta-uga-preto-com-detalhes-amarelos", "g": 1},
+  {"n": "Manta Uga Vermelho", "c": "mantas", "s": "uga", "k": "manta-uga-vermelho", "g": 1},
+  {"n": "Manta Uga Vermelho com detalhes", "c": "mantas", "s": "uga", "k": "manta-uga-vermelho-com-detalhes", "g": 1},
+  {"n": "Manta Oslo Todas as cores", "c": "mantas", "s": "oslo", "k": "manta-oslo-todas-as-cores", "g": 1},
+  {"n": "Manta Oslo Azul", "c": "mantas", "s": "oslo", "k": "manta-oslo-azul", "g": 1},
+  {"n": "Manta Oslo Bege", "c": "mantas", "s": "oslo", "k": "manta-oslo-bege", "g": 1},
+  {"n": "Manta Oslo Bege com preto", "c": "mantas", "s": "oslo", "k": "manta-oslo-bege-com-preto", "g": 1},
+  {"n": "Manta Oslo Cinza com preto", "c": "mantas", "s": "oslo", "k": "manta-oslo-cinza-com-preto", "g": 1},
+  {"n": "Manta Oslo Preto com amarelo", "c": "mantas", "s": "oslo", "k": "manta-oslo-preto-com-amarelo", "g": 1},
+  {"n": "Manta Oslo Preto com branco", "c": "mantas", "s": "oslo", "k": "manta-oslo-preto-com-branco", "g": 1},
+  {"n": "Manta Oslo Preto com verde", "c": "mantas", "s": "oslo", "k": "manta-oslo-preto-com-verde", "g": 1},
+  {"n": "Manta Tijolinho Todas as cores", "c": "mantas", "s": "tijolinho", "k": "manta-tijolinho-todas-as-cores", "g": 1},
+  {"n": "Manta Tijolinho Amarelo com preto", "c": "mantas", "s": "tijolinho", "k": "manta-tijolinho-amarelo-com-preto", "g": 1},
+  {"n": "Manta Tijolinho Azul", "c": "mantas", "s": "tijolinho", "k": "manta-tijolinho-azul", "g": 1},
+  {"n": "Manta Tijolinho Bege", "c": "mantas", "s": "tijolinho", "k": "manta-tijolinho-bege", "g": 1},
+  {"n": "Manta Tijolinho Bege com preto", "c": "mantas", "s": "tijolinho", "k": "manta-tijolinho-bege-com-preto", "g": 1},
+  {"n": "Manta Tijolinho Cinza", "c": "mantas", "s": "tijolinho", "k": "manta-tijolinho-cinza", "g": 1},
+  {"n": "Manta Tijolinho Preto com azul", "c": "mantas", "s": "tijolinho", "k": "manta-tijolinho-preto-com-azul", "g": 1},
+  {"n": "Manta Tijolinho Preto com verde", "c": "mantas", "s": "tijolinho", "k": "manta-tijolinho-preto-com-verde", "g": 1},
+  {"n": "Manta Tijolinho Rosa", "c": "mantas", "s": "tijolinho", "k": "manta-tijolinho-rosa", "g": 1},
+  {"n": "Manta Crochê", "c": "mantas", "s": "croche", "k": "manta-croche", "g": 8},
+  {"n": "Xale King", "c": "mantas", "s": "croche", "k": "xale-king", "g": 9},
+  {"n": "Xale Casal", "c": "mantas", "s": "croche", "k": "xale-casal", "g": 5},
+  {"n": "Rede Jeans Top Azul", "c": "redes", "s": "jeans-top", "k": "rede-jeans-top-azul", "g": 3},
+  {"n": "Rede Jeans Top Marrom", "c": "redes", "s": "jeans-top", "k": "rede-jeans-top-marrom", "g": 3},
+  {"n": "Rede Jeans Top Roxo com amarelo", "c": "redes", "s": "jeans-top", "k": "rede-jeans-top-roxo-com-amarelo", "g": 4},
+  {"n": "Rede Jeans Top Roxo com branco", "c": "redes", "s": "jeans-top", "k": "rede-jeans-top-roxo-com-branco", "g": 4},
+  {"n": "Rede Jeans Top Verde", "c": "redes", "s": "jeans-top", "k": "rede-jeans-top-verde", "g": 3},
+  {"n": "Rede Tijubana Azul listrada", "c": "redes", "s": "tijubana", "k": "rede-tijubana-azul-listrada", "g": 6},
+  {"n": "Rede Tijubana Branca", "c": "redes", "s": "tijubana", "k": "rede-tijubana-branca", "g": 5},
+  {"n": "Rede Tijubana Branco com rosa", "c": "redes", "s": "tijubana", "k": "rede-tijubana-branco-com-rosa", "g": 6},
+  {"n": "Rede Tijubana Caramelo", "c": "redes", "s": "tijubana", "k": "rede-tijubana-caramelo", "g": 6},
+  {"n": "Rede Tijubana Laranja", "c": "redes", "s": "tijubana", "k": "rede-tijubana-laranja", "g": 5},
+  {"n": "Rede Tijubana Marrom com verde", "c": "redes", "s": "tijubana", "k": "rede-tijubana-marrom-com-verde", "g": 6},
+  {"n": "Rede Tijubana Vermelha", "c": "redes", "s": "tijubana", "k": "rede-tijubana-vermelha", "g": 5},
+  {"n": "Rede Indiana Amarelo", "c": "redes", "s": "indiana", "k": "rede-indiana-amarelo", "g": 3},
+  {"n": "Rede Indiana Marrom", "c": "redes", "s": "indiana", "k": "rede-indiana-marrom", "g": 9},
+  {"n": "Rede Indiana Rosa", "c": "redes", "s": "indiana", "k": "rede-indiana-rosa", "g": 10},
+  {"n": "Rede Bucho de Boi Bege com caramelo", "c": "redes", "s": "bucho", "k": "rede-bucho-de-boi-bege-com-caramelo", "g": 5},
+  {"n": "Rede Bucho de Boi Colorida", "c": "redes", "s": "bucho", "k": "rede-bucho-de-boi-colorida", "g": 9},
+  {"n": "Rede Bucho de Boi Laranja", "c": "redes", "s": "bucho", "k": "rede-bucho-de-boi-laranja", "g": 7},
+  {"n": "Rede Cinzão", "c": "redes", "s": "cinzao", "k": "rede-cinzao", "g": 10},
+  {"n": "Pano de prato 45x75 Colorido", "c": "panos", "s": "tamanhos", "k": "pano-de-prato-45x75-colorido", "g": 2},
+  {"n": "Pano de prato 45x75 Estampado", "c": "panos", "s": "tamanhos", "k": "pano-de-prato-45x75-estampado", "g": 2},
+  {"n": "Pano de prato 45x75 Liso", "c": "panos", "s": "tamanhos", "k": "pano-de-prato-45x75-liso", "g": 2},
+  {"n": "Pano de prato 45x75 Xadrez", "c": "panos", "s": "tamanhos", "k": "pano-de-prato-45x75-xadrez", "g": 3},
+  {"n": "Pano de prato 45x85 Colorido", "c": "panos", "s": "tamanhos", "k": "pano-de-prato-45x85-colorido", "g": 2},
+  {"n": "Pano de prato 45x85 Estampado", "c": "panos", "s": "tamanhos", "k": "pano-de-prato-45x85-estampado", "g": 2},
+  {"n": "Pano de prato 45x85 Liso", "c": "panos", "s": "tamanhos", "k": "pano-de-prato-45x85-liso", "g": 2},
+  {"n": "Pano de prato 45x85 Xadrez", "c": "panos", "s": "tamanhos", "k": "pano-de-prato-45x85-xadrez", "g": 3},
+  {"n": "Pano de prato 70x90", "c": "panos", "s": "tamanhos", "k": "pano-de-prato-70x90", "g": 4},
+  {"n": "Toalha Elegance", "c": "toalhas", "s": "elegance", "k": "toalha-elegance", "g": 32},
+  {"n": "Toalha Lírios", "c": "toalhas", "s": "lirios", "k": "toalha-lirios", "g": 9},
+  {"n": "Toalha Paixão", "c": "toalhas", "s": "paixao", "k": "toalha-paixao", "g": 14},
+  {"n": "Toalha Julietti", "c": "toalhas", "s": "julietti", "k": "toalha-julietti", "g": 8},
+  {"n": "Toalha Amor", "c": "toalhas", "s": "amor", "k": "toalha-amor", "g": 14},
+  {"n": "Toalha Folha", "c": "toalhas", "s": "folha", "k": "toalha-folha", "g": 12},
+  {"n": "Toalha Manhattan", "c": "toalhas", "s": "manhattan", "k": "toalha-manhattan", "g": 7},
+  {"n": "Toalha de Rosto Amor", "c": "toalhas", "s": "toalha-de-rosto-amor", "k": "toalha-de-rosto-amor", "g": 5},
+  {"n": "Kit Semaninha Estampado", "c": "panos", "s": "semaninha", "k": "kit-semaninha-estampado", "g": 2}
+];
+const CATEGORIAS = {
+  mantas: ['Mantas', ['Manta Uga', 'Manta Oslo', 'Manta Tijolinho', 'Manta Crochê', 'Xale King', 'Xale Casal']],
+  redes: ['Redes', ['Rede Tijubana', 'Rede Jeans Top', 'Rede Indiana', 'Rede Bucho de Boi', 'Rede Cinzão']],
+  panos: ['Panos de prato', ['Pano de prato 45x75', 'Pano de prato 45x85', 'Pano de prato 70x90', 'Kit Semaninha']],
+  toalhas: ['Toalhas', ['Toalha Elegance', 'Toalha Lírios', 'Toalha Paixão', 'Toalha Julietti', 'Toalha Amor', 'Toalha Folha', 'Toalha Manhattan', 'Toalha de Rosto Amor']],
+};
+const FARDO = 'Venda em fardo sortido: cada fardo vem com várias cores deste modelo. Conte no WhatsApp quais cores você mais gostou.';
+const MODELOS = Object.entries(CATEGORIAS).flatMap(([id, [, nomes]]) => nomes.map(nome => {
+  const cores = PRODUTOS.filter(p => p.c === id && (p.n === nome || p.n.startsWith(nome + ' ')))
+    .map(p => ({ ...p, i: PRODUTOS.indexOf(p), cor: p.n.slice(nome.length).trim() }))
+    .sort((a, b) => (b.cor === 'Todas as cores') - (a.cor === 'Todas as cores'));
+  const n = cores.filter(c => c.cor && c.cor !== 'Todas as cores').length;
+  return { nome, cat: id, cores, n, fardo: id !== 'panos' && cores.length > 1 };
+}));
+console.assert(MODELOS.every(m => m.cores.length), 'modelo sem produto');
+// Ficha técnica de cada modelo. shortcut: valores XX/YY provisórios até a fábrica mandar os dados reais.
+const FICHA = {
+  'Manta Uga': { gramatura: 'XX g/m²', medidas: 'XX x YY cm', composicao: 'XX% algodão', fardo: 'XX peças' },
+  'Manta Oslo': { gramatura: 'XX g/m²', medidas: 'XX x YY cm', composicao: 'XX% algodão', fardo: 'XX peças' },
+  'Manta Tijolinho': { gramatura: 'XX g/m²', medidas: 'XX x YY cm', composicao: 'XX% algodão', fardo: 'XX peças' },
+  'Manta Crochê': { gramatura: 'XX g/m²', medidas: 'XX x YY cm', composicao: 'XX% algodão', fardo: 'XX peças' },
+  'Xale King': { gramatura: 'XX g/m²', medidas: 'XX x YY cm', composicao: 'XX% algodão', fardo: 'XX peças' },
+  'Xale Casal': { gramatura: 'XX g/m²', medidas: 'XX x YY cm', composicao: 'XX% algodão', fardo: 'XX peças' },
+  'Rede Tijubana': { gramatura: 'XX g/m²', medidas: 'XX x YY cm', composicao: 'XX% algodão', fardo: 'XX peças' },
+  'Rede Jeans Top': { gramatura: 'XX g/m²', medidas: 'XX x YY cm', composicao: 'XX% algodão', fardo: 'XX peças' },
+  'Rede Indiana': { gramatura: 'XX g/m²', medidas: 'XX x YY cm', composicao: 'XX% algodão', fardo: 'XX peças' },
+  'Rede Bucho de Boi': { gramatura: 'XX g/m²', medidas: 'XX x YY cm', composicao: 'XX% algodão', fardo: 'XX peças' },
+  'Rede Cinzão': { gramatura: 'XX g/m²', medidas: 'XX x YY cm', composicao: 'XX% algodão', fardo: 'XX peças' },
+  'Pano de prato 45x75': { gramatura: 'XX g/m²', medidas: 'XX x YY cm', composicao: 'XX% algodão', fardo: 'XX peças' },
+  'Pano de prato 45x85': { gramatura: 'XX g/m²', medidas: 'XX x YY cm', composicao: 'XX% algodão', fardo: 'XX peças' },
+  'Pano de prato 70x90': { gramatura: 'XX g/m²', medidas: 'XX x YY cm', composicao: 'XX% algodão', fardo: 'XX peças' },
+  'Kit Semaninha': { gramatura: 'XX g/m²', medidas: 'XX x YY cm', composicao: 'XX% algodão', fardo: 'XX peças' },
+  'Toalha Elegance': { gramatura: 'XX g/m²', medidas: 'XX x YY cm', composicao: 'XX% algodão', fardo: 'XX peças' },
+  'Toalha Lírios': { gramatura: 'XX g/m²', medidas: 'XX x YY cm', composicao: 'XX% algodão', fardo: 'XX peças' },
+  'Toalha Paixão': { gramatura: 'XX g/m²', medidas: 'XX x YY cm', composicao: 'XX% algodão', fardo: 'XX peças' },
+  'Toalha Julietti': { gramatura: 'XX g/m²', medidas: 'XX x YY cm', composicao: 'XX% algodão', fardo: 'XX peças' },
+  'Toalha Amor': { gramatura: 'XX g/m²', medidas: 'XX x YY cm', composicao: 'XX% algodão', fardo: 'XX peças' },
+  'Toalha Folha': { gramatura: 'XX g/m²', medidas: 'XX x YY cm', composicao: 'XX% algodão', fardo: 'XX peças' },
+  'Toalha Manhattan': { gramatura: 'XX g/m²', medidas: 'XX x YY cm', composicao: 'XX% algodão', fardo: 'XX peças' },
+  'Toalha de Rosto Amor': { gramatura: 'XX g/m²', medidas: 'XX x YY cm', composicao: 'XX% algodão', fardo: 'XX peças' },
+};
+const slug = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+MODELOS.forEach(m => { m.slug = slug(m.nome); m.ficha = FICHA[m.nome]; });
+console.assert(MODELOS.every(m => m.ficha), 'modelo sem ficha técnica');
