@@ -11,16 +11,14 @@ const Pedido = (() => {
     return m.fardo ? [SORTIDO, ...c] : c;
   };
   const qtdValida = q => Math.min(9999, Math.max(1, Math.trunc(+q) || 1));
-  // shortcut: quem é vendido em fardo sortido conta em fardos e o resto em peças; mudar aqui se a fábrica vender diferente
-  const unidade = (m, q) => m.fardo ? (q > 1 ? 'fardos' : 'fardo') : (q > 1 ? 'peças' : 'peça');
 
-  let pedido = { itens: [], uf: '', cidade: '', frete: '' };
+  let pedido = { itens: [], cep: '', uf: '', cidade: '', frete: '' };
   function ler() {
     try {
       const p = JSON.parse(localStorage.pedido);
       // modelo ou cor que saiu do site some da lista
       const itens = p.itens.filter(i => modelo(i.s) && (!i.c || cores(modelo(i.s)).includes(i.c))).map(i => ({ s: i.s, c: i.c, q: qtdValida(i.q) }));
-      pedido = { itens, uf: UFS[p.uf] ? p.uf : '', cidade: String(p.cidade || ''), frete: String(p.frete || '') };
+      pedido = { itens, cep: String(p.cep || ''), uf: UFS[p.uf] ? p.uf : '', cidade: String(p.cidade || ''), frete: String(p.frete || '') };
     } catch {}
   }
   const guardar = () => { try { localStorage.pedido = JSON.stringify(pedido); } catch {} };
@@ -36,20 +34,17 @@ const Pedido = (() => {
   const escolhido = () => { const o = opcoesFrete(); return o.length === 1 ? o[0] : o.includes(pedido.frete) ? pedido.frete : ''; };
   const contato = nome => FRETISTAS[nome] ? `${nome}, WhatsApp ${telefone(FRETISTAS[nome])}` : nome;
 
-  function total() {
-    const f = pedido.itens.filter(i => modelo(i.s).fardo).reduce((s, i) => s + i.q, 0), p = pedido.itens.reduce((s, i) => s + i.q, 0) - f;
-    return [f && `${f} ${f > 1 ? 'fardos' : 'fardo'}`, p && `${p} ${p > 1 ? 'peças' : 'peça'}`].filter(Boolean).join(' e ');
-  }
+  const total = () => pedido.itens.reduce((s, i) => s + i.q, 0);
   function mensagem() {
     const l = ['Olá! Montei este pedido no site da Enxuga+:', ''];
     pedido.itens.forEach((i, n) => {
       const m = modelo(i.s);
-      l.push(`${n + 1}. *${m.nome}*${i.c ? ` (${m.fardo && i.c !== SORTIDO ? 'preferência: ' : ''}${i.c})` : ''}: ${i.q} ${unidade(m, i.q)}`);
+      l.push(`${n + 1}. *${m.nome}*${i.c ? ` (${m.fardo && i.c !== SORTIDO ? 'preferência: ' : ''}${i.c})` : ''} - Quantidade: ${i.q}`);
     });
-    l.push('', `Total: ${total()}`);
+    l.push('', `Quantidade total: ${total()}`);
     const cidade = pedido.cidade.trim(), quem = escolhido();
     if (pedido.uf || cidade) {
-      l.push('', `Entrega em: ${[cidade, pedido.uf].filter(Boolean).join('/')}`);
+      l.push('', `Entrega em: ${[cidade, pedido.uf].filter(Boolean).join('/')}${pedido.cep ? `, CEP ${pedido.cep}` : ''}`);
       if (quem) l.push(`Frete com: ${contato(quem)}`, ...(FRETISTAS[quem] ? [] : ['Pode me passar o contato do frete?']));
       else l.push('Pode me indicar quem faz o frete para a minha cidade?');
     }
@@ -66,7 +61,7 @@ const Pedido = (() => {
       lista.forEach(c => cor.append(new Option(c, c)));
       l.append(cor); f.append(l);
     }
-    const l = el('label', 'ped-q', m.fardo ? 'Fardos' : 'Peças'), q = el('input');
+    const l = el('label', 'ped-q', 'Quantidade'), q = el('input');
     Object.assign(q, { type: 'number', min: 1, max: 9999, step: 1, value: 1, required: true, inputMode: 'numeric' });
     l.append(q);
     aviso.setAttribute('role', 'status');
@@ -75,7 +70,7 @@ const Pedido = (() => {
       e.preventDefault();
       const n = qtdValida(q.value);
       adicionar(m, cor ? cor.value : '', n);
-      aviso.replaceChildren(`${n} ${unidade(m, n)} no pedido. `, botao('ped-link', 'Ver meu pedido', abrir));
+      aviso.replaceChildren(`Adicionado ao pedido (quantidade: ${n}). `, botao('ped-link', 'Ver meu pedido', abrir));
       q.value = 1;
     });
     // a galeria avisa quando o lojista toca numa cor
@@ -92,8 +87,10 @@ const Pedido = (() => {
     <table><thead><tr><th scope="col">Produto</th><th scope="col">Quantidade</th><th scope="col"><span class="ped-oculto">Remover</span></th></tr></thead><tbody></tbody><tfoot><tr><th scope="row">Total</th><td colspan="2"></td></tr></tfoot></table>
     <fieldset><legend>Frete para a sua cidade <small>(opcional)</small></legend>
       <div class="ped-frete">
+        <label class="todo">CEP<input name="cep" inputmode="numeric" autocomplete="postal-code" maxlength="9" placeholder="00000-000"></label>
+        <p class="todo ped-cep" role="status"></p>
         <label>Estado<select name="uf"><option value="">Escolher depois</option></select></label>
-        <label>Cidade<input name="cidade" maxlength="60" autocomplete="address-level2"></label>
+        <label>Cidade<select name="cidade"></select></label>
         <label class="todo" hidden>Quem leva o pedido<select name="frete"></select></label>
       </div>
       <p class="ped-contato" role="status"></p>
@@ -104,7 +101,7 @@ const Pedido = (() => {
   </div>
 </div>`;
   const $ = s => dlg.querySelector(s);
-  const uf = $('[name=uf]'), cidade = $('[name=cidade]'), frete = $('[name=frete]');
+  const cep = $('[name=cep]'), avisoCep = $('.ped-cep'), uf = $('[name=uf]'), cidade = $('[name=cidade]'), frete = $('[name=frete]');
   Object.keys(UFS).sort((a, b) => UFS[a].localeCompare(UFS[b], 'pt')).forEach(u => uf.append(new Option(UFS[u], u)));
 
   const abre = botao('ped-abre', '', abrir);
@@ -116,17 +113,50 @@ const Pedido = (() => {
     img.src = `${raiz}fotos/produtos/${foto.k}.jpg`; img.alt = ''; img.width = img.height = 56;
     texto.append(el('strong', '', m.nome)); if (i.c) texto.append(el('span', '', i.c));
     const caixa = el('div', 'ped-item'); caixa.append(img, texto); nome.append(caixa);
-    const quem = [m.nome, i.c].filter(Boolean).join(' '), un = el('span', 'ped-un', unidade(m, i.q));
-    const muda = q => { i.q = qtdValida(q); n.value = i.q; un.textContent = unidade(m, i.q); mudou(false); };
+    const quem = [m.nome, i.c].filter(Boolean).join(' ');
+    const muda = q => { i.q = qtdValida(q); n.value = i.q; mudou(false); };
     Object.assign(n, { type: 'number', min: 1, max: 9999, value: i.q, inputMode: 'numeric' }); n.setAttribute('aria-label', `Quantidade de ${quem}`);
     n.addEventListener('change', () => muda(n.value));
     const menos = botao('', '−', () => muda(i.q - 1)), mais = botao('', '+', () => muda(i.q + 1));
     menos.setAttribute('aria-label', `Diminuir ${quem}`); mais.setAttribute('aria-label', `Aumentar ${quem}`);
-    const passo = el('div', 'ped-passo'); passo.append(menos, n, mais); qtd.append(passo, un);
+    const passo = el('div', 'ped-passo'); passo.append(menos, n, mais); qtd.append(passo);
     const x = botao('ped-x', '×', () => { pedido.itens.splice(pedido.itens.indexOf(i), 1); mudou(); $('.lb-close').focus(); });
     x.setAttribute('aria-label', `Remover ${quem}`); fora.append(x);
     tr.append(nome, qtd, fora); return tr;
   }
+  // Cidades de cada estado (lista do IBGE, guardada no site): só baixa quando um estado é escolhido
+  let cidades;
+  const listaCidades = () => cidades ||= fetch(`${raiz}js/cidades.json`).then(r => { if (!r.ok) throw r.status; return r.json(); }).catch(() => { cidades = null; return {}; });
+  async function mostrarCidades() {
+    const u = pedido.uf;
+    cidade.disabled = !u;
+    cidade.replaceChildren(new Option(u ? 'Carregando...' : 'Escolha o estado', ''));
+    if (!u) return;
+    const lista = [...((await listaCidades())[u] || [])];
+    if (u !== pedido.uf) return; // o estado mudou enquanto a lista carregava
+    const igual = lista.find(c => semAcento(c) === semAcento(pedido.cidade));
+    if (igual) pedido.cidade = igual; else if (pedido.cidade) lista.unshift(pedido.cidade);
+    cidade.replaceChildren(new Option(lista.length ? 'Escolher cidade' : 'Lista indisponível agora', ''), ...lista.map(c => new Option(c, c)));
+    cidade.value = pedido.cidade;
+  }
+  // ViaCEP: o CEP preenche o estado e a cidade
+  async function buscarCep() {
+    const n = cep.value.replace(/\D/g, '').slice(0, 8);
+    cep.value = n.length > 5 ? `${n.slice(0, 5)}-${n.slice(5)}` : n;
+    pedido.cep = ''; avisoCep.textContent = ''; mudou(false);
+    if (n.length < 8) return;
+    avisoCep.textContent = 'Buscando o CEP...';
+    let d, texto;
+    try { d = await (await fetch(`https://viacep.com.br/ws/${n}/json/`, { signal: AbortSignal.timeout(8000) })).json(); }
+    catch { texto = 'Não deu para buscar o CEP agora. Escolha o estado e a cidade abaixo.'; }
+    if (cep.value.replace('-', '') !== n) return; // digitou outro CEP enquanto buscava
+    if (d && (d.erro || !UFS[d.uf])) texto = 'CEP não encontrado. Confira o número ou escolha o estado e a cidade abaixo.';
+    avisoCep.textContent = texto || `${d.localidade}/${d.uf}`;
+    if (texto) return;
+    Object.assign(pedido, { cep: cep.value, uf: d.uf, cidade: d.localidade, frete: '' });
+    uf.value = d.uf; mostrarCidades(); mostrarFrete(); mudou(false);
+  }
+  const semCep = () => { pedido.cep = cep.value = avisoCep.textContent = ''; }; // endereço trocado à mão: o CEP não vale mais
   function mostrarFrete() {
     const o = opcoesFrete(), quem = escolhido();
     frete.parentNode.hidden = !o.length;
@@ -137,21 +167,22 @@ const Pedido = (() => {
   }
   function resumo() {
     abre.lastChild.textContent = pedido.itens.length || '';
-    abre.setAttribute('aria-label', `Meu pedido: ${pedido.itens.length ? total() : 'vazio'}`);
+    abre.setAttribute('aria-label', `Meu pedido: ${pedido.itens.length ? `quantidade ${total()}` : 'vazio'}`);
     $('.ped-vazio').hidden = pedido.itens.length > 0; $('.ped-cheio').hidden = !pedido.itens.length;
     $('tfoot td').textContent = total();
     $('.ped-enviar').href = `https://wa.me/${CONTATOS[0].numero}?text=${encodeURIComponent(mensagem())}`;
   }
   function desenhar() {
     $('tbody').replaceChildren(...pedido.itens.map(linha));
-    uf.value = pedido.uf; cidade.value = pedido.cidade;
-    mostrarFrete(); resumo();
+    cep.value = pedido.cep; avisoCep.textContent = ''; uf.value = pedido.uf;
+    mostrarCidades(); mostrarFrete(); resumo();
   }
   function mudou(tudo = true) { guardar(); if (tudo) desenhar(); else resumo(); }
   function abrir() { desenhar(); if (!dlg.open) dlg.showModal(); }
 
-  uf.addEventListener('change', () => { pedido.uf = uf.value; pedido.frete = ''; mostrarFrete(); mudou(false); });
-  cidade.addEventListener('input', () => { pedido.cidade = cidade.value; mostrarFrete(); mudou(false); });
+  uf.addEventListener('change', () => { semCep(); pedido.uf = uf.value; pedido.cidade = pedido.frete = ''; mostrarCidades(); mostrarFrete(); mudou(false); });
+  cep.addEventListener('input', buscarCep);
+  cidade.addEventListener('change', () => { semCep(); pedido.cidade = cidade.value; mostrarFrete(); mudou(false); });
   frete.addEventListener('change', () => { pedido.frete = frete.value; mostrarFrete(); mudou(false); });
   $('.lb-close').addEventListener('click', () => dlg.close());
   dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
