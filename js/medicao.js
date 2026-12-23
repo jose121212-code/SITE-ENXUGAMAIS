@@ -5,7 +5,7 @@
   const META_PIXEL = '1039756995220348';  // número do pixel, ex.: '123456789012345'. A API de conversões é ligada no próprio Gerenciador de Eventos (sem token).
 
   const noAr = location.hostname === 'enxugamais.com';
-  const raiz = document.currentScript.getAttribute('src').replace('medicao.js', '');
+  const raiz = document.currentScript.getAttribute('src').replace('js/medicao.js', '');
   let ligado = false;
 
   const guardado = v => { try { if (v === undefined) return localStorage.medicao; localStorage.medicao = v; } catch {} };

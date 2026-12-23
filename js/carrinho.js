@@ -1,0 +1,169 @@
+// Carrinho ("Meu pedido"): o lojista junta produtos e quantidades e manda a lista pronta pelo WhatsApp.
+// A lista fica guardada só no aparelho dele (localStorage).
+const Pedido = (() => {
+  const raiz = document.currentScript.getAttribute('src').replace('js/carrinho.js', '');
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+  const botao = (cls, text, acao) => { const b = el('button', cls, text); b.type = 'button'; if (acao) b.addEventListener('click', acao); return b; };
+  const modelo = s => MODELOS.find(m => m.slug === s);
+  const SORTIDO = 'Cores sortidas';
+  const cores = m => {
+    const c = m.cores.map(x => x.cor).filter(x => x && x !== 'Todas as cores');
+    return m.fardo ? [SORTIDO, ...c] : c;
+  };
+  const qtdValida = q => Math.min(9999, Math.max(1, Math.trunc(+q) || 1));
+  // shortcut: quem é vendido em fardo sortido conta em fardos e o resto em peças; mudar aqui se a fábrica vender diferente
+  const unidade = (m, q) => m.fardo ? (q > 1 ? 'fardos' : 'fardo') : (q > 1 ? 'peças' : 'peça');
+
+  let pedido = { itens: [], uf: '', cidade: '', frete: '' };
+  function ler() {
+    try {
+      const p = JSON.parse(localStorage.pedido);
+      // modelo ou cor que saiu do site some da lista
+      const itens = p.itens.filter(i => modelo(i.s) && (!i.c || cores(modelo(i.s)).includes(i.c))).map(i => ({ s: i.s, c: i.c, q: qtdValida(i.q) }));
+      pedido = { itens, uf: UFS[p.uf] ? p.uf : '', cidade: String(p.cidade || ''), frete: String(p.frete || '') };
+    } catch {}
+  }
+  const guardar = () => { try { localStorage.pedido = JSON.stringify(pedido); } catch {} };
+
+  function adicionar(m, cor, q) {
+    const igual = pedido.itens.find(i => i.s === m.slug && i.c === cor);
+    if (igual) igual.q = qtdValida(igual.q + q); else pedido.itens.push({ s: m.slug, c: cor, q });
+    mudou();
+  }
+
+  // Quem pode levar para a cidade escolhida, e quem vai na mensagem
+  const opcoesFrete = () => fretistas(pedido.uf, pedido.cidade);
+  const escolhido = () => { const o = opcoesFrete(); return o.length === 1 ? o[0] : o.includes(pedido.frete) ? pedido.frete : ''; };
+  const contato = nome => FRETISTAS[nome] ? `${nome}, WhatsApp ${telefone(FRETISTAS[nome])}` : nome;
+
+  function total() {
+    const f = pedido.itens.filter(i => modelo(i.s).fardo).reduce((s, i) => s + i.q, 0), p = pedido.itens.reduce((s, i) => s + i.q, 0) - f;
+    return [f && `${f} ${f > 1 ? 'fardos' : 'fardo'}`, p && `${p} ${p > 1 ? 'peças' : 'peça'}`].filter(Boolean).join(' e ');
+  }
+  function mensagem() {
+    const l = ['Olá! Montei este pedido no site da Enxuga+:', ''];
+    pedido.itens.forEach((i, n) => {
+      const m = modelo(i.s);
+      l.push(`${n + 1}. *${m.nome}*${i.c ? ` (${m.fardo && i.c !== SORTIDO ? 'preferência: ' : ''}${i.c})` : ''}: ${i.q} ${unidade(m, i.q)}`);
+    });
+    l.push('', `Total: ${total()}`);
+    const cidade = pedido.cidade.trim(), quem = escolhido();
+    if (pedido.uf || cidade) {
+      l.push('', `Entrega em: ${[cidade, pedido.uf].filter(Boolean).join('/')}`);
+      if (quem) l.push(`Frete com: ${contato(quem)}`, ...(FRETISTAS[quem] ? [] : ['Pode me passar o contato do frete?']));
+      else l.push('Pode me indicar quem faz o frete para a minha cidade?');
+    }
+    l.push('', 'Pode me passar os valores e confirmar o pedido?');
+    return l.join('\n');
+  }
+
+  // Campo "quantidade + adicionar" que aparece em cada produto
+  function formulario(m) {
+    const f = el('form', 'ped-form'), lista = cores(m), aviso = el('p', 'ped-aviso');
+    let cor;
+    if (lista.length) {
+      const l = el('label', '', m.cat === 'panos' ? 'Opção' : 'Cor'); cor = el('select');
+      lista.forEach(c => cor.append(new Option(c, c)));
+      l.append(cor); f.append(l);
+    }
+    const l = el('label', 'ped-q', m.fardo ? 'Fardos' : 'Peças'), q = el('input');
+    Object.assign(q, { type: 'number', min: 1, max: 9999, step: 1, value: 1, required: true, inputMode: 'numeric' });
+    l.append(q);
+    aviso.setAttribute('role', 'status');
+    f.append(l, el('button', 'btn btn-solid', 'Adicionar ao pedido'), aviso);
+    f.addEventListener('submit', e => {
+      e.preventDefault();
+      const n = qtdValida(q.value);
+      adicionar(m, cor ? cor.value : '', n);
+      aviso.replaceChildren(`${n} ${unidade(m, n)} no pedido. `, botao('ped-link', 'Ver meu pedido', abrir));
+      q.value = 1;
+    });
+    // a galeria avisa quando o lojista toca numa cor
+    f.escolher = c => { if (cor) cor.value = lista.includes(c) ? c : lista[0]; };
+    return f;
+  }
+
+  // Janela "Meu pedido"
+  const dlg = el('dialog', 'ped'); dlg.setAttribute('aria-labelledby', 'pedTitulo');
+  dlg.innerHTML = `<div class="ped-topo"><h2 id="pedTitulo">Meu pedido</h2><button type="button" class="lb-close" aria-label="Fechar">×</button></div>
+<div class="ped-corpo">
+  <div class="ped-vazio"><p>Seu pedido está vazio. Escolha um produto, informe a quantidade e toque em "Adicionar ao pedido".</p><a class="btn btn-solid" href="${raiz}index.html#produtos">Ver produtos</a></div>
+  <div class="ped-cheio">
+    <table><thead><tr><th scope="col">Produto</th><th scope="col">Quantidade</th><th scope="col"><span class="ped-oculto">Remover</span></th></tr></thead><tbody></tbody><tfoot><tr><th scope="row">Total</th><td colspan="2"></td></tr></tfoot></table>
+    <fieldset><legend>Frete para a sua cidade <small>(opcional)</small></legend>
+      <div class="ped-frete">
+        <label>Estado<select name="uf"><option value="">Escolher depois</option></select></label>
+        <label>Cidade<input name="cidade" maxlength="60" autocomplete="address-level2"></label>
+        <label class="todo" hidden>Quem leva o pedido<select name="frete"></select></label>
+      </div>
+      <p class="ped-contato" role="status"></p>
+    </fieldset>
+    <a class="btn btn-solid ped-enviar" target="_blank" rel="noopener">Enviar pedido pelo WhatsApp</a>
+    <p class="ped-nota">O site não cobra nada. Preço, pagamento e frete são combinados com a fábrica no WhatsApp.</p>
+    <button type="button" class="ped-link ped-limpar">Esvaziar pedido</button>
+  </div>
+</div>`;
+  const $ = s => dlg.querySelector(s);
+  const uf = $('[name=uf]'), cidade = $('[name=cidade]'), frete = $('[name=frete]');
+  Object.keys(UFS).sort((a, b) => UFS[a].localeCompare(UFS[b], 'pt')).forEach(u => uf.append(new Option(UFS[u], u)));
+
+  const abre = botao('ped-abre', '', abrir);
+  abre.innerHTML = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2.5l2.2 11h10l2-8H6.3"/><circle cx="9" cy="19.5" r="1.4"/><circle cx="16.5" cy="19.5" r="1.4"/></svg><b></b>';
+
+  function linha(i) {
+    const m = modelo(i.s), tr = el('tr'), nome = el('td'), img = el('img'), texto = el('div'), qtd = el('td'), fora = el('td'), n = el('input');
+    const foto = m.cores.find(c => c.cor === i.c) || m.cores[0];
+    img.src = `${raiz}fotos/produtos/${foto.k}.jpg`; img.alt = ''; img.width = img.height = 56;
+    texto.append(el('strong', '', m.nome)); if (i.c) texto.append(el('span', '', i.c));
+    const caixa = el('div', 'ped-item'); caixa.append(img, texto); nome.append(caixa);
+    const quem = [m.nome, i.c].filter(Boolean).join(' '), un = el('span', 'ped-un', unidade(m, i.q));
+    const muda = q => { i.q = qtdValida(q); n.value = i.q; un.textContent = unidade(m, i.q); mudou(false); };
+    Object.assign(n, { type: 'number', min: 1, max: 9999, value: i.q, inputMode: 'numeric' }); n.setAttribute('aria-label', `Quantidade de ${quem}`);
+    n.addEventListener('change', () => muda(n.value));
+    const menos = botao('', '−', () => muda(i.q - 1)), mais = botao('', '+', () => muda(i.q + 1));
+    menos.setAttribute('aria-label', `Diminuir ${quem}`); mais.setAttribute('aria-label', `Aumentar ${quem}`);
+    const passo = el('div', 'ped-passo'); passo.append(menos, n, mais); qtd.append(passo, un);
+    const x = botao('ped-x', '×', () => { pedido.itens.splice(pedido.itens.indexOf(i), 1); mudou(); $('.lb-close').focus(); });
+    x.setAttribute('aria-label', `Remover ${quem}`); fora.append(x);
+    tr.append(nome, qtd, fora); return tr;
+  }
+  function mostrarFrete() {
+    const o = opcoesFrete(), quem = escolhido();
+    frete.parentNode.hidden = !o.length;
+    frete.replaceChildren(...(o.length > 1 ? [new Option('Quero indicação da fábrica', '')] : []), ...o.map(n => new Option(n, n)));
+    frete.value = quem;
+    const p = $('.ped-contato'); p.hidden = !quem;
+    p.textContent = !quem ? '' : FRETISTAS[quem] ? `O número vai junto na mensagem: ${contato(quem)}.` : `${quem} vai na mensagem, e a fábrica passa o contato no WhatsApp.`;
+  }
+  function resumo() {
+    abre.lastChild.textContent = pedido.itens.length || '';
+    abre.setAttribute('aria-label', `Meu pedido: ${pedido.itens.length ? total() : 'vazio'}`);
+    $('.ped-vazio').hidden = pedido.itens.length > 0; $('.ped-cheio').hidden = !pedido.itens.length;
+    $('tfoot td').textContent = total();
+    $('.ped-enviar').href = `https://wa.me/${CONTATOS[0].numero}?text=${encodeURIComponent(mensagem())}`;
+  }
+  function desenhar() {
+    $('tbody').replaceChildren(...pedido.itens.map(linha));
+    uf.value = pedido.uf; cidade.value = pedido.cidade;
+    mostrarFrete(); resumo();
+  }
+  function mudou(tudo = true) { guardar(); if (tudo) desenhar(); else resumo(); }
+  function abrir() { desenhar(); if (!dlg.open) dlg.showModal(); }
+
+  uf.addEventListener('change', () => { pedido.uf = uf.value; pedido.frete = ''; mostrarFrete(); mudou(false); });
+  cidade.addEventListener('input', () => { pedido.cidade = cidade.value; mostrarFrete(); mudou(false); });
+  frete.addEventListener('change', () => { pedido.frete = frete.value; mostrarFrete(); mudou(false); });
+  $('.lb-close').addEventListener('click', () => dlg.close());
+  dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+  $('.ped-vazio a').addEventListener('click', () => { document.getElementById('lb')?.close(); dlg.close(); });
+  $('.ped-limpar').addEventListener('click', () => { if (confirm('Tirar todos os produtos do pedido?')) { pedido.itens = []; mudou(); } });
+  // pedido aberto em duas abas: a outra acompanha
+  addEventListener('storage', e => { if (e.key === 'pedido') { ler(); desenhar(); } });
+
+  ler();
+  document.body.append(dlg);
+  document.querySelector('.header .wrap, .pg-top').append(abre);
+  document.querySelectorAll('[data-pedido]').forEach(d => d.replaceWith(formulario(modelo(d.dataset.pedido))));
+  resumo();
+  return { formulario, abrir, mensagem };
+})();

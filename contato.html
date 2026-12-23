@@ -20,8 +20,9 @@
 <meta property="og:url" content="https://enxugamais.com/contato">
 <meta property="og:image" content="https://enxugamais.com/fotos/compartilhar.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="styles.css">
-<link rel="stylesheet" href="paginas.css">
+<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/carrinho.css">
+<link rel="stylesheet" href="css/paginas.css">
 </head>
 <body class="pg">
 <header class="pg-top"><a href="index.html"><img src="assets/logo.webp" alt="Enxuga+ Ezequiel Dantas" width="900" height="296"></a></header>
@@ -31,36 +32,10 @@
   <div id="lista"></div>
 </main>
 <footer class="pg-foot"><a href="index.html">Ver o site completo</a> · <a href="produto.html?todos=1">Ver todos os produtos</a></footer>
-<script src="medicao.js" defer></script>
-<script src="dados.js"></script>
-<script>
-{
-  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
-  const lista = document.getElementById('lista');
-  let grupo;
-  for (const c of CONTATOS) {
-    if (c.empresa !== grupo) { grupo = c.empresa; lista.append(el('p', 'ct-grupo', grupo)); }
-    const card = el('div', 'ct'), info = el('div', 'ct-info'), acoes = el('div', 'ct-acoes');
-    info.append(el('strong', '', c.nome), el('span', '', c.tel));
-    const zap = el('a', 'ct-wa', 'WhatsApp');
-    zap.href = `https://wa.me/${c.numero}?text=${encodeURIComponent(`Olá! Vim pela placa da ${c.empresa} e quero atendimento.`)}`;
-    zap.target = '_blank'; zap.rel = 'noopener';
-    const salvar = el('button', 'ct-salvar', 'Salvar na agenda');
-    salvar.type = 'button';
-    salvar.addEventListener('click', () => {
-      // vCard: o celular abre a tela de "adicionar contato" com nome, empresa e número preenchidos
-      const vcf = `BEGIN:VCARD\r\nVERSION:3.0\r\nFN:${c.nome}\r\nORG:${c.empresa}\r\nTEL;TYPE=CELL:+${c.numero}\r\nURL:${location.origin}\r\nEND:VCARD\r\n`;
-      const a = el('a');
-      a.href = URL.createObjectURL(new Blob([vcf], { type: 'text/vcard' }));
-      a.download = `${c.nome}.vcf`;
-      document.body.append(a); a.click(); a.remove();
-      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-    });
-    acoes.append(zap, salvar);
-    card.append(info, acoes);
-    lista.append(card);
-  }
-}
-</script>
+<script src="js/medicao.js" defer></script>
+<script src="js/dados.js" defer></script>
+<script src="js/fretes.js" defer></script>
+<script src="js/carrinho.js" defer></script>
+<script src="js/contato.js" defer></script>
 </body>
 </html>

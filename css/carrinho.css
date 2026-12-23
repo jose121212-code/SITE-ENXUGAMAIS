@@ -1,0 +1,72 @@
+/* Carrinho ("Meu pedido"): botão do topo, campo de quantidade nos produtos e a janela com a tabela */
+.ped [hidden] { display: none; }
+.ped-abre { position: relative; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--navy); cursor: pointer; }
+.ped-abre:hover { color: var(--pink); }
+.ped-abre b { position: absolute; top: 1px; right: 0; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 10px; background: var(--pink); color: #fff; font-size: .72rem; font-weight: 500; line-height: 19px; }
+.ped-abre b:empty { display: none; }
+.pg-top { position: relative; }
+.pg-top .ped-abre { position: absolute; right: 16px; top: 22px; }
+.ped-abre:focus-visible, .ped button:focus-visible, .ped-link:focus-visible, .ped input:focus-visible, .ped select:focus-visible, .ped-form input:focus-visible, .ped-form select:focus-visible { outline: 2px solid var(--pink); outline-offset: 2px; }
+
+.ped-form { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; margin: 18px 0; }
+.ped-form label, .ped-frete label { display: flex; flex-direction: column; gap: 4px; font-size: .82rem; color: var(--muted); text-align: left; }
+.ped-form label { flex: 1 1 180px; max-width: 280px; }
+.ped-form .ped-q { flex: 0 0 92px; }
+.ped-form input, .ped-form select, .ped-frete input, .ped-frete select { width: 100%; min-height: 48px; padding: 10px 12px; border: 1px solid #cfd1da; border-radius: 0; background: #fff; color: var(--ink); font: 1rem var(--font); }
+.ped-form .btn { min-height: 48px; margin: 0; border: 0; font-family: inherit; cursor: pointer; }
+.ped-aviso { flex: 1 0 100%; margin: 0; font-size: .92rem; color: var(--navy); }
+.ped-aviso:empty { display: none; }
+.ped-link { padding: 8px 0; border: 0; background: none; color: var(--pink); font: inherit; font-weight: 500; text-decoration: underline; cursor: pointer; }
+.lb-foot .ped-form { justify-content: center; margin: 0 0 12px; }
+.lb-foot .ped-aviso { text-align: center; }
+
+.ped { width: min(680px, 94vw); max-height: 92vh; padding: 0; border: 0; background: #fff; color: var(--ink); }
+.ped[open] { display: flex; flex-direction: column; animation: rise .3s ease both; }
+.ped::backdrop { background: rgba(12,19,64,.7); }
+.ped-topo { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px 12px 24px; border-bottom: 1px solid #eceef4; }
+.ped-topo h2, .pg .ped-topo h2 { margin: 0; font-size: 1.5rem; color: var(--navy); }
+.ped-corpo { overflow-y: auto; padding: 20px 24px 24px; }
+.ped-vazio { padding: 24px 0; text-align: center; }
+.ped table { width: 100%; border-collapse: collapse; }
+.ped th { font-size: .82rem; font-weight: 500; color: var(--muted); text-align: left; padding: 0 0 8px; }
+.ped td { padding: 12px 0; border-top: 1px solid #eceef4; vertical-align: middle; }
+.ped td:nth-child(2) { width: 170px; }
+.ped td:last-child { width: 44px; }
+.ped tfoot th, .ped tfoot td { padding: 14px 0; border-top: 2px solid var(--navy); font-size: 1rem; font-weight: 500; color: var(--navy); }
+.ped-item { display: flex; align-items: center; gap: 12px; padding-right: 10px; }
+.ped-item img { flex: none; width: 56px; height: 56px; object-fit: cover; }
+.ped-item strong { display: block; font-weight: 500; color: var(--navy); line-height: 1.3; }
+.ped-item span, .ped-un { font-size: .85rem; color: var(--muted); }
+.ped-passo { display: inline-flex; border: 1px solid #cfd1da; margin-right: 8px; vertical-align: middle; }
+.ped-passo button { width: 36px; height: 44px; padding: 0; border: 0; background: none; color: var(--navy); font-size: 1.2rem; cursor: pointer; }
+.ped-passo button:hover { background: var(--cream); }
+.ped-passo input { width: 40px; border: 0; padding: 0; background: none; color: var(--ink); font: 1rem var(--font); text-align: center; appearance: textfield; -moz-appearance: textfield; }
+.ped-passo input::-webkit-inner-spin-button { display: none; }
+.ped-x { width: 44px; height: 44px; border: 0; background: none; color: var(--muted); font-size: 1.4rem; cursor: pointer; }
+.ped-x:hover { color: var(--pink); }
+.ped fieldset { margin: 14px 0 20px; padding: 18px; border: 0; background: var(--cream); }
+.ped legend { float: left; width: 100%; margin-bottom: 12px; padding: 0; font-weight: 500; color: var(--navy); }
+.ped legend small { font-weight: 400; color: var(--muted); }
+.ped-frete { clear: both; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.ped-frete .todo { grid-column: 1 / -1; }
+.ped-contato { margin: 12px 0 0; font-size: .92rem; color: var(--navy); }
+.ped-enviar { display: block; text-align: center; }
+.ped-nota { margin: 12px 0 4px; font-size: .88rem; color: var(--muted); text-align: center; }
+.ped-limpar { display: block; margin: 0 auto; color: var(--muted); font-weight: 400; }
+.ped-oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+@media (max-width: 900px) {
+  .header .ped-abre { order: 1; margin-left: auto; margin-right: 14px; }
+  .header .menu-btn { order: 2; }
+}
+@media (max-width: 600px) {
+  .ped { width: 100vw; max-width: 100vw; max-height: 100dvh; }
+  .ped-corpo { padding: 16px 16px 24px; }
+  .ped td:nth-child(2) { width: 122px; }
+  .ped-un { display: block; }
+  .ped-item { gap: 10px; }
+  .ped-form .btn { flex: 1 1 100%; }
+  .ped-form label { max-width: none; }
+  .ped-enviar { padding-left: 12px; padding-right: 12px; }
+  .lb-foot { padding: 12px 16px; }
+}
