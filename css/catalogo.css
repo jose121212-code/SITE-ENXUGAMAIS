@@ -136,8 +136,8 @@
   .mais { height: 34px; } .mais button { width: 34px; height: 32px; } .ver { font-size: .95rem; }
 }
 
-/* celular e PDF: página em pé */
-@media print, (max-width: 899px) {
+/* celular: página em pé */
+@media screen and (max-width: 899px) {
   .aberta { grid-template-columns: none; grid-template-rows: 42cqb auto; }
   .t-ind { grid-template: repeat(2, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr)); gap: 2cqb 4cqi; }
   .t-ind ul { min-height: 0; }
@@ -171,26 +171,36 @@
 }
 @media (prefers-reduced-motion: reduce) { .rv, .rv * { transition: none !important; } .rv-indice[open] { animation: none; } }
 
-/* PDF: A4 em pé, uma página dupla por folha */
-@page { size: A4; margin: 0; }
+/* PDF: A4 deitado. Papel marfim, foto sangrada de um lado e texto com respiro do outro. */
+@page { size: A4 landscape; margin: 0; }
 @media print {
   * { print-color-adjust: exact; -webkit-print-color-adjust: exact; animation: none !important; transition: none !important; }
-  .rv { display: block; height: auto; overflow: visible; background: #fff; }
+  .rv { --papel: #f8f5ef; --linha: #d9d4c8; display: block; height: auto; overflow: visible; background: var(--papel); }
   .rv > .header, .rv-seta, .rv-barra, .tela, .mais, .rv > dialog, .ck, .linhas .toda { display: none !important; }
   .rv-mesa, .rv-livro { display: block; }
-  .aberta { position: relative; width: 210mm; height: 296.8mm; break-after: page; grid-template-rows: 43cqb minmax(0, 1fr); }
+  .aberta { position: relative; width: 297mm; height: 209.8mm; break-after: page; background: var(--papel); grid-template-columns: 150mm minmax(0, 1fr); grid-template-rows: 100%; }
   .aberta:last-child { break-after: auto; }
+  .aberta h2 { font-weight: 300; letter-spacing: -.015em; }
   .so-pdf { display: block; }
-  .ficha { justify-content: flex-start; gap: 7mm; padding: 11mm 16mm 12mm; overflow: hidden; } .ficha h2 { font-size: 12mm; } .ficha header p { font-size: 4.6mm; }
-  .acoes { display: flex; gap: 9mm; margin: auto 0 0; padding-top: 4mm; border-top: .3mm solid var(--linha); font-size: 4.2mm; font-weight: 500; color: var(--navy); } .acoes a { text-decoration: underline; text-underline-offset: 1.2mm; }
-  .linhas, .linhas:is(.l2, .l3, .l4, .l5) { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5mm 6mm; border: 0; } .linhas.l0 { display: none; } .linhas.l5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-  .linhas.l13 { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5mm 4mm; }
-  .linhas li { display: block; border: 0; } .linhas .ver { display: block; width: 100%; padding: 0; font-size: 3.9mm; } .l13 .ver { font-size: 3.4mm !important; }
-  .ver i { width: 100%; margin-bottom: 1.6mm; } .ver.sim i { outline: 0; } .ver.sim span { font-weight: 400; }
-  .fotos { gap: 4mm 5mm; }
-  .painel { justify-content: flex-start; gap: 7mm; padding: 16mm 18mm; overflow: hidden; } .painel h2 { font-size: 17mm; } .painel p { font-size: 5.6mm; max-width: 34em; }
-  .t-capa { grid-template-rows: 57cqb minmax(0, 1fr); } .t-capa .logo { width: 62mm; }
-  .t-cap li a { min-height: 11.5mm; font-size: 5.2mm; } .t-cap small { font-size: 4.4mm; } .t-cap ul { margin-top: 2mm; }
-  .t-ind { padding: 14mm 16mm; gap: 8mm 9mm; } .t-ind h2 { padding: 4mm 0 2.5mm; font-size: 8.5mm; } .t-ind ul { columns: 2; padding-top: 2mm; min-height: 27mm; } .t-ind li a { font-size: 4.3mm; padding: .5mm 0; }
-  .painel .zap { font-size: 9mm; } .painel .miudo { font-size: 3.9mm; }
+
+  .t-pro.par { grid-template-columns: minmax(0, 1fr) 150mm; } .par .foto { order: 2; }
+  .ficha { justify-content: flex-start; gap: 0; padding: 19mm 17mm 12mm; overflow: hidden; }
+  .ficha h2 { font-size: 11.8mm; } .ficha header { margin-bottom: 10mm; } .ficha header p { margin: 2.5mm 0 0; font-size: 4.4mm; }
+  .linhas, .linhas:is(.l2, .l3, .l4, .l5) { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6mm 5mm; margin-top: 0; border: 0; }
+  .linhas:is(.l2, .l3, .l6) { grid-template-columns: repeat(3, minmax(0, 1fr)); } .linhas.l4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .linhas.l0 { display: none; }
+  .linhas.l13 { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5mm 4mm; }
+  .linhas li { display: block; border: 0; } .linhas .ver { display: block; width: 100%; min-height: 0; padding: 0; font-size: 3.7mm; } .linhas.l13 .ver { font-size: 3.3mm; }
+  .ver i { width: 100%; margin-bottom: 2mm; } .ver.sim i { outline: 0; } .ver.sim span { font-weight: 400; }
+  .fotos, .l3 + .fotos { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5mm; margin-top: 6mm; }
+  .l0 + .fotos { gap: 4mm; margin-top: 0; } .l0 + .fotos:has(> :last-child:is(:nth-child(2), :nth-child(4))) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .acoes { display: flex; gap: 8mm; margin: auto 0 0; padding-top: 4mm; border-top: .25mm solid var(--linha); font-size: 3.7mm; color: var(--navy); } .acoes span { margin-left: auto; }
+
+  .painel { justify-content: center; gap: 7mm; padding: 19mm 20mm; overflow: hidden; } .painel h2 { font-size: 17mm; line-height: 1.04; } .painel p { max-width: 30em; font-size: 4.9mm; line-height: 1.55; }
+  .t-capa { grid-template-columns: 122mm minmax(0, 1fr); } .t-capa > img { order: 2; }
+  .t-capa .painel { justify-content: flex-start; padding: 19mm 16mm; } .t-capa .logo { width: 56mm; margin: 0 0 auto -2mm; } .t-capa h2 { font-size: 19mm; }
+  .t-cap { grid-template-columns: 196mm minmax(0, 1fr); } .t-cap .painel { padding: 19mm 13mm; } .t-cap h2 { font-size: 17mm; }
+  .t-cap ul { margin-top: 3mm; } .t-cap li a { min-height: 10.5mm; font-size: 4.7mm; } .t-cap small { font-size: 4mm; }
+  .t-sob { grid-template-columns: minmax(0, 1fr) 150mm; } .t-sob > img { order: 2; } .t-sob h2 { font-size: 15mm; }
+  .t-ind { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 9mm; padding: 19mm 20mm; } .t-ind h2 { padding: 5mm 0 3mm; font-size: 7.6mm; } .t-ind ul { min-height: 62mm; padding-top: 2.5mm; } .t-ind li a { display: flex; justify-content: space-between; padding: 1mm 0; font-size: 4.2mm; } .t-ind li span { color: var(--muted); }
+  .painel .btn { padding: 4mm 8mm; min-height: 0; font-size: 4.6mm; } .painel .zap { font-size: 8mm; font-weight: 300; } .painel .miudo { font-size: 3.7mm; }
 }

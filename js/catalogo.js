@@ -3,27 +3,28 @@
 {
   const PDF = new URLSearchParams(location.search).has('pdf');
   const SITE = 'https://enxugamais.com';
+  const V = '?v=2'; // mudar quando as fotos forem refeitas, para o navegador do cliente não mostrar as antigas
   const $ = id => document.getElementById(id);
   const largo = matchMedia('(min-width: 900px)'), parado = matchMedia('(prefers-reduced-motion: reduce)');
   const esc = s => String(s).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
   const wa = msg => `https://wa.me/${CONTATOS[0].numero}?text=${encodeURIComponent(msg)}`;
   const CAPITULOS = {
-    mantas: ['fotos/mantas-oslo.webp', 'Lisas, xadrez e com trama em relevo, para sofá e cama.'],
-    redes: ['fotos/hero-redes-1600.webp', 'Lisas, xadrez, estampadas e com varanda de crochê.'],
-    panos: ['fotos/panos-prato.webp', 'Lisos, estampados, coloridos e xadrez, em três tamanhos.'],
-    toalhas: ['fotos/toalhas.webp', 'Felpudas, macias e em muitas cores.'],
+    mantas: ['fotos/catalogo/abre-mantas.webp', 'Lisas, xadrez e com trama em relevo, para sofá e cama.'],
+    redes: ['fotos/catalogo/abre-redes.webp', 'Lisas, xadrez, estampadas e com varanda de crochê.'],
+    panos: ['fotos/catalogo/abre-panos.webp', 'Lisos, estampados, coloridos e xadrez, em três tamanhos.'],
+    toalhas: ['fotos/catalogo/abre-toalhas.webp', 'Felpudas, macias e em muitas cores.'],
   };
   const doCap = c => MODELOS.filter(m => m.cat === c);
   const lado = (n, j) => `background-size:${n * 100}% 100%;background-position:${n > 1 ? j / (n - 1) * 100 : 0}% 0`;
   const curto = m => esc(m.nome.replace(/^(Manta|Rede|Toalha) (?!de Rosto)/, '').replace('Pano de prato ', ''));
   const conta = m => m.n < 2 ? '' : `${m.n} ${m.cat === 'panos' ? 'opções' : 'cores'}`;
   // ---- páginas ----
-  const img = (src, alt = '') => `<img data-src="${src}" alt="${esc(alt)}">`;
+  const img = (src, alt = '') => `<img data-src="${src}${V}" alt="${esc(alt)}">`;
   const mais = (m, cor) => `<div class="mais" data-m="${m.slug}" data-c="${esc(cor)}"><button type="button" data-d="-1" aria-label="Tirar ${esc(m.nome)} ${esc(cor)}">−</button><output></output><button type="button" data-d="1" aria-label="Adicionar ${esc(m.nome)} ${esc(cor)} ao pedido">+</button></div>`;
   // Todo produto usa a mesma página: foto grande de um lado; do outro, uma linha por cor para escolher e somar.
   function produto(m) {
     const cores = m.cores.length > 1 ? m.fotos.filter(f => f.n === 0 && f.cor !== 'Todas as cores') : [], folha = m.cat !== 'panos' ? '-retalhos' : '';
-    const linha = (cor, nome, j, bg, extra = '') => `<li${extra}><button type="button" class="ver" data-foto="${j}"><i data-bg="fotos/catalogo/${m.slug}${bg[0]}.webp" style="${lado(bg[1], bg[2])}"></i><span>${nome}</span></button>${mais(m, cor)}</li>`;
+    const linha = (cor, nome, j, bg, extra = '') => `<li${extra}><button type="button" class="ver" data-foto="${j}"><i data-bg="fotos/catalogo/${m.slug}${bg[0]}.webp${V}" style="${lado(bg[1], bg[2])}"></i><span>${nome}</span></button>${mais(m, cor)}</li>`;
     const outras = m.fotos.filter(f => !cores.includes(f) && f.cor !== 'Todas as cores');
     const capa = cores.length && outras.length ? m.fotos.indexOf(outras[0]) : 0; // com poucas cores, abre na foto do produto inteiro
     const linhas = [
@@ -31,15 +32,16 @@
       ...cores.map((f, j) => linha(f.cor, esc(f.cor), m.fotos.indexOf(f), folha ? [folha, cores.length, j] : ['', m.fotos.length, m.fotos.indexOf(f)])),
       ...(cores.length ? [] : [`<li class="toda sem"><span><b>Quantidade</b></span>${mais(m, m.cores[0].cor)}</li>`]),
     ];
-    const fotos = outras.length > 1 ? `<div class="fotos">${outras.map(f => `<button type="button" class="ver" data-foto="${m.fotos.indexOf(f)}" aria-label="Ver foto ${m.fotos.indexOf(f) + 1}"><i data-bg="fotos/catalogo/${m.slug}.webp" style="${lado(m.fotos.length, m.fotos.indexOf(f))}"></i></button>`).join('')}</div>` : '';
+    const fotos = outras.length > 1 ? `<div class="fotos">${outras.map(f => `<button type="button" class="ver" data-foto="${m.fotos.indexOf(f)}" aria-label="Ver foto ${m.fotos.indexOf(f) + 1}"><i data-bg="fotos/catalogo/${m.slug}.webp${V}" style="${lado(m.fotos.length, m.fotos.indexOf(f))}"></i></button>`).join('')}</div>` : '';
     return `<div class="foto" data-zoom>${img(m.fotos[capa].foto, m.nome)}</div><div class="ficha"><header><h2>${esc(m.nome)}</h2><p>${conta(m) || CATEGORIAS[m.cat][0]}</p></header>
-<ul class="linhas l${cores.length}">${linhas.join('')}</ul>${fotos}<p class="so-pdf acoes"><a href="${wa(`Olá! Vi ${m.nome} no catálogo e quero o preço de atacado.`)}">Pedir no WhatsApp</a><a href="${SITE}/catalogo#${m.slug}">Ver no catálogo interativo</a></p></div>`;
+<ul class="linhas l${cores.length}">${linhas.join('')}</ul>${fotos}<p class="so-pdf acoes"><a href="${wa(`Olá! Vi ${m.nome} no catálogo e quero o preço de atacado.`)}">Pedir no WhatsApp</a><a href="${SITE}/catalogo#${m.slug}">Ver no catálogo interativo</a><span data-pag="${m.slug}"></span></p></div>`;
   }
 
   const paginas = [
-    { id: 'capa', nome: 'Capa', tipo: 'capa', html: `${img('fotos/hero-1600.webp', 'Pilha de mantas Enxuga+ em várias cores')}<div class="painel"><img class="logo" src="assets/logo.webp" alt="Enxuga+ Ezequiel Dantas"><h2>Catálogo de atacado</h2><p>Mantas, redes, panos de prato e toalhas, direto da tecelagem para a sua loja.</p><button type="button" class="tela btn btn-solid" data-ir="indice-geral">Ver produtos</button><p class="so-pdf"><a href="${SITE}/catalogo">enxugamais.com/catalogo</a></p></div>` },
-    { id: 'indice-geral', nome: 'Índice', tipo: 'ind', html: Object.entries(CAPITULOS).map(([c, [foto]]) => `<section><a href="#${c}">${img(foto)}<h2>${CATEGORIAS[c][0]}</h2></a><ul>${doCap(c).map(m => `<li><a href="#${m.slug}">${curto(m)}</a></li>`).join('')}</ul></section>`).join('') },
+    { id: 'capa', nome: 'Capa', tipo: 'capa', html: `${img('fotos/catalogo/abre-capa.webp', 'Pilha de mantas Enxuga+ em várias cores')}<div class="painel"><img class="logo" src="assets/logo.webp" alt="Enxuga+ Ezequiel Dantas"><h2>Catálogo de atacado</h2><p>Mantas, redes, panos de prato e toalhas, direto da tecelagem para a sua loja.</p><button type="button" class="tela btn btn-solid" data-ir="indice-geral">Ver produtos</button><p class="so-pdf"><a href="${SITE}/catalogo">enxugamais.com/catalogo</a></p></div>` },
+    { id: 'indice-geral', nome: 'Índice', tipo: 'ind', html: Object.entries(CAPITULOS).map(([c, [foto]]) => `<section><a href="#${c}">${img(foto)}<h2>${CATEGORIAS[c][0]}</h2></a><ul>${doCap(c).map(m => `<li><a href="#${m.slug}">${curto(m)}<span class="so-pdf" data-pag="${m.slug}"></span></a></li>`).join('')}</ul></section>`).join('') },
   ];
+  if (PDF) paginas.splice(1, 0, { id: 'sobre', nome: 'Sobre', tipo: 'sob', html: `${img('fotos/hero-2-1600.webp', 'Mantas Enxuga+ empilhadas')}<div class="painel"><h2>Da nossa tecelagem para a sua prateleira</h2><p>A Enxuga+ é a marca da Tecelagem Ezequiel Dantas. Trabalhamos com mantas, redes, panos de prato e toalhas e atendemos o lojista direto da fábrica, com preço de atacado e sem atravessador.</p></div>` });
   for (const [c, [foto, texto]] of Object.entries(CAPITULOS)) {
     paginas.push({ id: c, cat: c, nome: CATEGORIAS[c][0], tipo: 'cap', html: `${img(foto, CATEGORIAS[c][0] + ' Enxuga+')}<div class="painel"><h2>${CATEGORIAS[c][0]}</h2><p>${texto}</p><ul>${doCap(c).map(m => `<li><a href="#${m.slug}"><span>${esc(m.nome)}</span><small>${conta(m)}</small></a></li>`).join('')}</ul></div>` });
     for (const m of doCap(c)) paginas.push({ id: m.slug, cat: c, nome: m.nome, m, tipo: 'pro', html: produto(m) });
@@ -48,6 +50,8 @@
 
   const livro = $('livro');
   livro.innerHTML = paginas.map(p => `<article class="aberta t-${p.tipo}" id="${p.id}" aria-label="${esc(p.nome)}">${p.html}</article>`).join('');
+  livro.querySelectorAll('[data-pag]').forEach(e => { e.textContent = paginas.findIndex(p => p.id === e.dataset.pag) + 1; });
+  if (PDF) livro.querySelectorAll('.t-pro').forEach((a, i) => a.classList.toggle('par', i % 2 === 1)); // a foto alterna de lado
   const abertas = [...livro.children], ultima = paginas.length - 1;
   $('pagina').max = ultima;
   $('caps').innerHTML = Object.keys(CAPITULOS).map(c => `<a href="#${c}">${CATEGORIAS[c][0]}</a>`).join('');
@@ -57,8 +61,8 @@
     const f = a.querySelector('.foto'), nova = document.createElement('div');
     if (f.dataset.j === String(j)) return;
     f.dataset.j = j; nova.className = 'camada';
-    nova.style.cssText = `background-image:url(fotos/catalogo/${m.slug}.webp);${lado(m.fotos.length, j)}`;
-    nova.innerHTML = `<img src="${m.fotos[j].foto}" alt="${esc(`${m.nome}, ${m.fotos[j].cor}`)}">`;
+    nova.style.cssText = `background-image:url(fotos/catalogo/${m.slug}.webp${V});${lado(m.fotos.length, j)}`;
+    nova.innerHTML = `<img src="${m.fotos[j].foto}${V}" alt="${esc(`${m.nome}, ${m.fotos[j].cor}`)}">`;
     f.append(nova);
     nova.animate({ clipPath: ['inset(0 0 100% 0)', 'inset(0)'] }, { duration: parado.matches ? 0 : 420, easing: 'cubic-bezier(.3,.8,.3,1)' }).onfinish = () => { while (nova.previousElementSibling) nova.previousElementSibling.remove(); };
     a.querySelectorAll('.ver').forEach(b => b.classList.toggle('sim', b.dataset.foto === String(j)));
@@ -86,6 +90,8 @@
     }
     const pano = e.target.closest('.ver'); if (pano) return mostrarFoto(a, p.m, +pano.dataset.foto);
   });
+  // a foto em alta começa a baixar quando o mouse chega na cor, antes do clique
+  livro.addEventListener('pointerover', e => { const b = e.target.closest('.ver'), p = b && paginas[abertas.indexOf(b.closest('.aberta'))]; if (p) new Image().src = p.m.fotos[b.dataset.foto].foto + V; });
   function verPedido() {
     const n = Pedido.total();
     livro.querySelectorAll('.mais').forEach(d => {
@@ -117,7 +123,6 @@
     $('onde').innerHTML = `<span>${esc(p.nome)} · </span>${i + 1} de ${paginas.length}`;
     $('antes').disabled = !i; $('depois').disabled = i === ultima;
     $('caps').querySelectorAll('a').forEach(a => a.toggleAttribute('aria-current', a.hash === '#' + p.cat));
-    if (p.tipo === 'pro') setTimeout(() => { if (atual === i) p.m.fotos.forEach(f => { new Image().src = f.foto; }); }, 700); // as outras cores já ficam prontas
     if (!PDF) history.replaceState(null, '', i ? '#' + p.id : location.pathname + location.search);
     if ((document.documentElement.dataset.produto || '') !== (p.m?.nome || '')) { // lido pelo medicao.js
       document.documentElement.dataset.produto = p.m?.nome || '';
@@ -199,7 +204,7 @@
 
   // ---- índice com busca ----
   const lista = $('lista');
-  lista.innerHTML = MODELOS.map(m => `<a href="#${m.slug}"><i data-bg="fotos/catalogo/${m.slug}.webp" style="${lado(m.fotos.length, 0)}"></i><b>${esc(m.nome)}</b><span>${conta(m) || CATEGORIAS[m.cat][0]}</span></a>`).join('');
+  lista.innerHTML = MODELOS.map(m => `<a href="#${m.slug}"><i data-bg="fotos/catalogo/${m.slug}.webp${V}" style="${lado(m.fotos.length, 0)}"></i><b>${esc(m.nome)}</b><span>${conta(m) || CATEGORIAS[m.cat][0]}</span></a>`).join('');
   $('abreIndice').addEventListener('click', () => {
     lista.querySelectorAll('[data-bg]').forEach(x => { x.style.backgroundImage = `url(${x.dataset.bg})`; x.removeAttribute('data-bg'); });
     $('indice').showModal();
@@ -210,7 +215,7 @@
     const q = semAcento(e.target.value); let n = 0;
     [...lista.children].forEach((a, i) => {
       const m = MODELOS[i], j = m.fotos.findIndex(f => q && semAcento(f.cor).includes(q)), ok = !q || j >= 0 || semAcento(m.nome + ' ' + CATEGORIAS[m.cat][0]).includes(q);
-      a.hidden = !ok; n += ok; a.firstChild.style.cssText = `background-image:url(fotos/catalogo/${m.slug}.webp);${lado(m.fotos.length, Math.max(0, j))}`;
+      a.hidden = !ok; n += ok; a.firstChild.style.cssText = `background-image:url(fotos/catalogo/${m.slug}.webp${V});${lado(m.fotos.length, Math.max(0, j))}`;
     });
     $('nada').hidden = n > 0;
   });

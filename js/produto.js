@@ -12,7 +12,7 @@
   const icone = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONES[k]}</svg>`;
   // Fotos de ambiente do site: as do próprio modelo quando existem, senão as da linha
   const EM_USO = { 'manta-uga': 'mantas-uga', 'manta-oslo': 'mantas-oslo', 'manta-tijolinho': 'mantas-tijolinho', 'manta-croche': 'mantas-croche', mantas: 'mantas-uga', redes: 'redes', panos: 'panos-prato', toalhas: 'toalhas' };
-  const capa = m => `fotos/produtos/${m.cores[0].k}.jpg`;
+  const capa = m => `fotos/produtos/${m.cores[0].k}.jpg?v=2`;
   const artigo = m => /^(Pano|Kit)/.test(m.nome) ? 'o' : 'a';
 
   // Endereço: produto.html?m=manta-uga (menu da plaquinha), &ver=1 (detalhes), ?todos=1 (todos os produtos)
@@ -54,7 +54,7 @@
     const fotos = el('div', 'fotos');
     for (const p of m.cores) {
       const f = el('figure'), img = el('img');
-      img.src = `fotos/produtos/${p.k}.jpg`; img.alt = p.n; img.loading = 'lazy';
+      img.src = `fotos/produtos/${p.k}.jpg?v=2`; img.alt = p.n; img.loading = 'lazy';
       f.append(img); if (p.cor) f.append(el('figcaption', '', p.cor));
       fotos.append(f);
     }

@@ -120,7 +120,7 @@ const Pedido = (() => {
   function linha(i) {
     const m = modelo(i.s), tr = el('tr'), nome = el('td'), img = el('img'), texto = el('div'), qtd = el('td'), fora = el('td'), n = el('input');
     const foto = m.cores.find(c => c.cor === i.c) || m.cores[0];
-    img.src = `${raiz}fotos/produtos/${foto.k}.jpg`; img.alt = ''; img.width = img.height = 56;
+    img.src = `${raiz}fotos/produtos/${foto.k}.jpg?v=2`; img.alt = ''; img.width = img.height = 56;
     texto.append(el('strong', '', m.nome)); if (i.c) texto.append(el('span', '', i.c));
     const caixa = el('div', 'ped-item'); caixa.append(img, texto); nome.append(caixa);
     const quem = [m.nome, i.c].filter(Boolean).join(' ');

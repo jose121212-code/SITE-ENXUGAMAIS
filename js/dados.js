@@ -149,9 +149,14 @@ const slug = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase
 MODELOS.forEach(m => { m.slug = slug(m.nome); m.ficha = FICHA[m.nome]; });
 console.assert(MODELOS.every(m => m.ficha), 'modelo sem ficha técnica');
 // Fotos de cada modelo no catálogo: uma por cor; quem não tem cores mostra até 8 fotos. n = posição na galeria (g/)
+// Melhores fotos de cada um, na ordem em que aparecem; a primeira é a grande.
+const MELHORES = {
+  'Toalha Elegance': [6, 9, 13, 19, 17, 20, 21, 28], 'Toalha Lírios': [3, 0, 1, 2, 4, 5, 6, 7], 'Toalha Paixão': [9, 3, 5, 2, 6, 7, 12, 0], 'Toalha Julietti': [6, 0, 1, 2, 3, 4, 5, 7],
+  'Toalha Amor': [10, 0, 1, 2, 4, 6, 7, 9], 'Toalha Folha': [10, 0, 1, 2, 3, 4, 7, 8], 'Toalha Manhattan': [5, 0, 1, 2, 3, 4, 6], 'Pano de prato 70x90': [3, 0, 1, 2],
+};
 MODELOS.forEach(m => {
   const nomeadas = m.cores.filter(c => c.cor);
   const uma = (c, n) => ({ i: c.i, n, cor: c.cor, foto: `fotos/catalogo/${c.i}-${n}.webp` });
-  m.fotos = nomeadas.length > 1 ? nomeadas.map(c => uma(c, 0)) : Array.from({ length: Math.min(8, m.cores[0].g) }, (_, n) => uma(m.cores[0], n));
+  m.fotos = nomeadas.length > 1 ? nomeadas.map(c => uma(c, 0)) : (MELHORES[m.nome] || Array.from({ length: Math.min(8, m.cores[0].g) }, (_, n) => n)).map(n => uma(m.cores[0], n));
   if (nomeadas.length > 1 && nomeadas.length < 4) m.fotos.push(...nomeadas.filter(c => c.g > 1).map(c => uma(c, 1)));
 });
