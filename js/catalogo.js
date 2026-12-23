@@ -4,61 +4,124 @@
   const PDF = new URLSearchParams(location.search).has('pdf');
   const SITE = 'https://enxugamais.com';
   const $ = id => document.getElementById(id);
+  const largo = matchMedia('(min-width: 900px)'), parado = matchMedia('(prefers-reduced-motion: reduce)');
   const esc = s => String(s).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
   const wa = msg => `https://wa.me/${CONTATOS[0].numero}?text=${encodeURIComponent(msg)}`;
   const CAPITULOS = {
-    mantas: { foto: 'fotos/mantas-oslo.webp', texto: 'Lisas, xadrez e com trama em relevo, para sofá e cama.' },
-    redes: { foto: 'fotos/hero-3-1600.webp', texto: 'Lisas, xadrez, estampadas e com varanda de crochê.' },
-    panos: { foto: 'fotos/panos-prato.webp', texto: 'Lisos, estampados, coloridos e xadrez, em três tamanhos.' },
-    toalhas: { foto: 'fotos/toalhas.webp', texto: 'Felpudas, macias e em muitas cores.' },
+    mantas: 'fotos/mantas-oslo.webp', redes: 'fotos/hero-3-1600.webp', panos: 'fotos/panos-prato.webp', toalhas: 'fotos/toalhas.webp',
   };
   const doCap = c => MODELOS.filter(m => m.cat === c);
-  const mini = (m, j) => `background-size:${m.fotos.length * 100}% 100%;background-position:${m.fotos.length > 1 ? j / (m.fotos.length - 1) * 100 : 0}% 0`;
+  const lado = (n, j) => `background-size:${n * 100}% 100%;background-position:${n > 1 ? j / (n - 1) * 100 : 0}% 0`;
+  const curto = m => esc(m.nome.replace(/^(Manta|Rede|Toalha) (?!de Rosto)/, '').replace('Pano de prato ', ''));
   const conta = m => m.n < 2 ? '' : `${m.n} ${m.cat === 'panos' ? 'opções' : 'cores'}`;
+  // borda picotada, como retalho cortado com tesoura de picotar
+  const pt = (x, y) => `${x.toFixed(2)}% ${y.toFixed(2)}%`;
+  const dentes = (n, f) => Array.from({ length: n * 2 }, (_, i) => f(i / (n * 2) * 100, i % 2));
+  const N = 13, D = 3.2;
+  document.documentElement.style.setProperty('--picote', `polygon(${[...dentes(N, (p, d) => pt(p, d ? 0 : D)), ...dentes(N, (p, d) => pt(d ? 100 : 100 - D, p)), ...dentes(N, (p, d) => pt(100 - p, d ? 100 : 100 - D)), ...dentes(N, (p, d) => pt(d ? 0 : D, 100 - p))]})`);
+  const topo = `polygon(${dentes(60, (p, d) => `${p.toFixed(2)}% ${d ? '0' : 'var(--dente)'}`)}, 100% var(--dente), 100% 100%, 0 100%)`;
 
   // ---- páginas ----
-  const foto = (src, alt = '', extra = '') => `<div class="meia foto"${extra}><img data-src="${src}" alt="${esc(alt)}">`;
-  const paginas = [
-    { id: 'capa', nome: 'Capa', html: `${foto('fotos/hero-1600.webp', 'Pilha de mantas Enxuga+ em várias cores')}</div>
-<div class="meia cor capa"><img class="logo" src="assets/logo.webp" alt="Enxuga+ Ezequiel Dantas"><h2>Aconchego que vende na sua loja</h2><p>Catálogo de atacado: mantas, redes, panos de prato e toalhas, direto da tecelagem.</p><button type="button" class="btn btn-solid tela" data-ir="indice-geral">Folhear o catálogo</button><p class="so-pdf"><a href="${SITE}/catalogo">Versão interativa: enxugamais.com/catalogo</a></p></div>` },
-    { id: 'indice-geral', nome: 'Índice', html: `<div class="meia mosaico">${Object.keys(CAPITULOS).map(c => `<a href="#${c}" class="c-${c}"><img data-src="${CAPITULOS[c].foto}" alt=""><b>${CATEGORIAS[c][0]}</b></a>`).join('')}</div>
-<div class="meia sumario"><h2>O que você vai ver</h2><div>${Object.keys(CAPITULOS).map(c => `<section class="c-${c}"><h3><a href="#${c}">${CATEGORIAS[c][0]}</a></h3><ul>${doCap(c).map(m => `<li><a href="#${m.slug}">${esc(m.nome.replace(/^(Manta|Rede|Toalha) (?!de Rosto)/, '').replace('Pano de prato ', ''))}</a></li>`).join('')}</ul></section>`).join('')}</div></div>` },
-  ];
-  for (const [c, cap] of Object.entries(CAPITULOS)) {
-    paginas.push({ id: c, cat: c, nome: CATEGORIAS[c][0], html: `${foto(cap.foto, CATEGORIAS[c][0] + ' Enxuga+')}</div>
-<div class="meia cor abre"><h2>${CATEGORIAS[c][0]}</h2><p>${cap.texto}</p><ul>${doCap(c).map(m => `<li><a href="#${m.slug}">${esc(m.nome)}<span>${conta(m)}</span></a></li>`).join('')}</ul></div>` });
-    for (const m of doCap(c)) {
-      const temCor = m.fotos.some(f => f.cor) && m.cores.length > 1;
-      paginas.push({ id: m.slug, cat: c, nome: m.nome, m, html: `${foto(m.fotos[0].foto, m.nome, ' data-zoom')}<span class="etiqueta">${esc(temCor ? m.fotos[0].cor : m.nome)}</span></div>
-<div class="meia ficha-m"><header><h2>${esc(m.nome)}</h2><p>${[conta(m), m.fardo ? 'fardo sortido' : ''].filter(Boolean).join(' · ') || (c === 'toalhas' ? 'Veja as cores nas fotos' : 'Fotos do modelo')}</p></header>
-<div class="cores" style="--n:${m.fotos.length}" role="group" aria-label="${temCor ? (m.cat === 'panos' ? 'Opções' : 'Cores') : 'Fotos'}">${m.fotos.map((f, j) => `<button type="button" data-j="${j}" aria-pressed="${!j}"${temCor ? ` title="${esc(f.cor)}"` : ` aria-label="Foto ${j + 1} de ${esc(m.nome)}"`}>${PDF ? `<img data-src="${f.foto}" alt="">` : `<i data-bg="fotos/catalogo/${m.slug}.webp" style="${mini(m, j)}"></i>`}${temCor ? `<span>${esc(f.n ? f.cor + ', detalhe' : f.cor)}</span>` : ''}</button>`).join('')}</div>
-<div class="tela pedir-aqui"></div><a class="tela mais" href="index.html#${m.slug}">Ver todas as fotos deste modelo</a>
-<p class="so-pdf acoes"><a class="btn btn-solid" href="${wa(`Olá! Vi ${m.nome} no catálogo e quero o preço de atacado.`)}">Pedir no WhatsApp</a><a href="${SITE}/catalogo#${m.slug}">Ver no catálogo interativo</a></p></div>` });
-    }
+  const img = (src, alt = '') => `<img data-src="${src}" alt="${esc(alt)}">`;
+  const mais = (m, cor, texto = '') => `<div class="mais${texto ? ' largo' : ''}" data-m="${m.slug}" data-c="${esc(cor)}">${texto ? `<span>${texto}</span>` : ''}<button type="button" data-d="-1" aria-label="Tirar ${esc(m.nome)} ${esc(cor)}">−</button><output></output><button type="button" data-d="1" aria-label="Adicionar ${esc(m.nome)} ${esc(cor)} ao pedido">+</button></div>`;
+  const sortido = m => m.fardo ? mais(m, Pedido.SORTIDO, 'Cores sortidas') : '';
+  const noPdf = m => `<p class="so-pdf acoes"><a href="${wa(`Olá! Vi ${m.nome} no catálogo e quero o preço de atacado.`)}">Pedir no WhatsApp</a><a href="${SITE}/catalogo#${m.slug}">Abrir no catálogo interativo</a></p>`;
+
+  // 1) muitas cores: foto de um lado, retalhos do outro
+  function retalhos(m) {
+    const cores = m.fotos.filter(f => f.n === 0 && f.cor !== 'Todas as cores');
+    return `<div class="foto" data-zoom>${img(m.fotos[0].foto, m.nome)}</div><div class="ficha"><header><h2>${esc(m.nome)}</h2>${sortido(m)}</header>
+<ul class="retalhos r${cores.length}">${cores.map((f, j) => `<li><button type="button" class="pano" data-foto="${m.fotos.indexOf(f)}" aria-label="Ver ${esc(f.cor)}" data-bg="fotos/catalogo/${m.slug}-retalhos.webp" style="${lado(cores.length, j)}"></button>${mais(m, f.cor)}<span>${esc(f.cor)}</span></li>`).join('')}</ul>${noPdf(m)}</div>`;
   }
-  paginas.push({ id: 'comprar', nome: 'Como comprar', html: `${foto('fotos/hero-4-1600.webp', 'Manta clara sobre sofá vermelho')}</div>
-<div class="meia cor fim"><h2>Gostou? Monte seu pedido</h2><ol><li><b>Escolha</b> os modelos, as cores e a quantidade.</li><li><b>Envie a lista</b> pelo WhatsApp, com a sua cidade.</li><li><b>Combine</b> preço, pagamento e frete direto com a fábrica.</li></ol><button type="button" class="btn btn-solid tela" id="verPedido">Ver meu pedido</button><p class="zap"><a href="${wa('Olá! Vi o catálogo da Enxuga+ e quero fazer um pedido.')}" target="_blank" rel="noopener">WhatsApp ${CONTATOS[0].tel}</a></p><p>Pix, boleto, transferência ou link de pagamento. Segunda a sábado, 7h às 12h e 13h às 18h.</p><p class="miudo">Enxuga+ · Tecelagem Ezequiel Dantas · CNPJ 28.314.570/0001-75</p></div>` });
+  // 2) poucas cores: uma tira por cor, que abre ao passar o mouse ou tocar
+  function tiras(m) {
+    const cores = m.fotos.filter(f => f.n === 0);
+    return `<header class="faixa"><h2>${esc(m.nome)}</h2>${sortido(m)}${noPdf(m)}</header><ul class="tiras">${cores.map(f => {
+      const outra = m.fotos.find(o => o.i === f.i && o.n === 1);
+      return `<li tabindex="-1">${img((outra || f).foto, `${m.nome}, ${f.cor}`)}${outra ? img(f.foto) : ''}<div><b>${esc(f.cor)}</b>${mais(m, f.cor)}</div></li>`;
+    }).join('')}</ul>`;
+  }
+  // 3) sem lista de cores: mosaico de fotos; tocar numa foto troca com a maior
+  const mosaico = m => `<ul class="mosaico m${m.fotos.length}">${m.fotos.map((f, j) => `<li style="--a:${'abcdefgh'[j]}"><button type="button" aria-label="Ampliar foto ${j + 1} de ${esc(m.nome)}">${img(f.foto)}</button></li>`).join('')}<li class="placa"><h2>${esc(m.nome)}</h2>${mais(m, m.cores[0].cor || '', 'Adicionar')}${noPdf(m)}</li></ul>`;
+  const montar = m => m.cores.length > 5 ? ['ret', retalhos(m)] : m.cores.length > 1 ? ['tir', tiras(m)] : ['mos', mosaico(m)];
+
+  const paginas = [
+    { id: 'capa', nome: 'Capa', tipo: 'capa', html: `${img('fotos/hero-1600.webp', 'Pilha de mantas Enxuga+ em várias cores')}<div class="tarja"><img class="logo" src="assets/logo.webp" alt="Enxuga+ Ezequiel Dantas"><h2>Catálogo</h2><p>Direto da tecelagem para a sua loja</p><button type="button" class="tela" data-ir="indice-geral">Abrir o catálogo</button><p class="so-pdf"><a href="${SITE}/catalogo">enxugamais.com/catalogo</a></p></div>` },
+    { id: 'indice-geral', nome: 'Índice', tipo: 'ind', html: Object.keys(CAPITULOS).map(c => `<section class="c-${c}"><a href="#${c}">${img(CAPITULOS[c])}<h2>${CATEGORIAS[c][0]}</h2></a><ul>${doCap(c).map(m => `<li><a href="#${m.slug}">${curto(m)}</a></li>`).join('')}</ul></section>`).join('') },
+  ];
+  for (const c of Object.keys(CAPITULOS)) {
+    paginas.push({ id: c, cat: c, nome: CATEGORIAS[c][0], tipo: 'cap', html: `${img(CAPITULOS[c], CATEGORIAS[c][0] + ' Enxuga+')}<div class="tarja"><h2>${CATEGORIAS[c][0]}</h2><ul>${doCap(c).map(m => `<li><a href="#${m.slug}">${curto(m)}</a></li>`).join('')}</ul></div>` });
+    for (const m of doCap(c)) { const [tipo, html] = montar(m); paginas.push({ id: m.slug, cat: c, nome: m.nome, m, tipo, html }); }
+  }
+  paginas.push({ id: 'comprar', nome: 'Seu pedido', tipo: 'fim', html: `${img('fotos/hero-4-1600.webp', 'Manta clara sobre sofá vermelho')}<div class="ficha"><h2 id="fimT">Seu pedido</h2><ul id="fimL" class="tela"></ul><p id="fimP">Mande a lista pelo WhatsApp. A fábrica responde com o preço, o pagamento e o frete para a sua cidade.</p><a class="btn btn-solid" id="fimE" href="${wa('Olá! Vi o catálogo da Enxuga+ e quero fazer um pedido.')}" target="_blank" rel="noopener">Falar no WhatsApp</a><p class="zap">${CONTATOS[0].tel}</p><p class="miudo">Pix, boleto, transferência ou link de pagamento. Segunda a sábado, 7h às 12h e 13h às 18h.<br>Tecelagem Ezequiel Dantas, CNPJ 28.314.570/0001-75</p></div>` });
 
   const livro = $('livro');
-  livro.innerHTML = paginas.map(p => `<article class="aberta${p.cat ? ' c-' + p.cat : ''}" id="${p.id}" aria-label="${esc(p.nome)}">${p.html}</article>`).join('');
+  livro.innerHTML = paginas.map(p => `<article class="aberta t-${p.tipo}${p.cat ? ' c-' + p.cat : ''}" id="${p.id}" aria-label="${esc(p.nome)}">${p.html}</article>`).join('');
+  livro.querySelectorAll('.tarja').forEach(t => { t.style.clipPath = topo; });
   const abertas = [...livro.children], ultima = paginas.length - 1;
   $('pagina').max = ultima;
   $('caps').innerHTML = Object.keys(CAPITULOS).map(c => `<a href="#${c}" class="c-${c}">${CATEGORIAS[c][0]}</a>`).join('');
 
-  // cada modelo: tocar na cor troca a foto grande e a cor do pedido
-  const trocar = (a, f, nome) => { a.querySelector('.foto img').src = f.foto; a.querySelector('.etiqueta').textContent = nome; };
-  if (!PDF) paginas.forEach((p, i) => {
-    if (!p.m) return;
-    const a = abertas[i], form = Pedido.formulario(p.m), sel = form.querySelector('select'), bs = [...a.querySelectorAll('.cores button')];
-    a.querySelector('.pedir-aqui').append(form);
-    const marcar = j => {
-      const f = p.m.fotos[j];
-      bs.forEach((b, k) => b.setAttribute('aria-pressed', k === j));
-      trocar(a, f, sel ? f.cor : p.m.nome);
+  // foto grande: a miniatura aparece na hora e a foto nítida entra por cima quando chega
+  function mostrarFoto(a, m, j) {
+    const f = a.querySelector('.foto'), nova = document.createElement('div');
+    if (f.dataset.j === String(j)) return;
+    f.dataset.j = j; nova.className = 'camada';
+    nova.style.cssText = `background-image:url(fotos/catalogo/${m.slug}.webp);${lado(m.fotos.length, j)}`;
+    nova.innerHTML = `<img src="${m.fotos[j].foto}" alt="${esc(`${m.nome}, ${m.fotos[j].cor}`)}">`;
+    f.append(nova);
+    nova.animate({ clipPath: ['inset(0 0 100% 0)', 'inset(0)'] }, { duration: parado.matches ? 0 : 420, easing: 'cubic-bezier(.3,.8,.3,1)' }).onfinish = () => { while (nova.previousElementSibling) nova.previousElementSibling.remove(); };
+    a.querySelectorAll('.pano').forEach(b => b.classList.toggle('sim', b.dataset.foto === String(j)));
+  }
+  // o que foi tocado voa até o pedido
+  function voar(de) {
+    if (parado.matches || !de.animate) return;
+    const r = de.getBoundingClientRect(), alvo = $('pedido').getBoundingClientRect(), v = de.cloneNode(true);
+    v.className = 'voa'; v.style.cssText += `;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`;
+    document.body.append(v);
+    const x = alvo.left + 30 - r.left - r.width / 2, y = alvo.top + 20 - r.top - r.height / 2;
+    v.animate([{ transform: 'none' }, { transform: `translate(${x * .4}px,${y * .4 - 90}px) scale(.8) rotate(-8deg)`, offset: .45 }, { transform: `translate(${x}px,${y}px) scale(.12) rotate(14deg)`, opacity: .6 }], { duration: 650, easing: 'cubic-bezier(.4,.1,.5,1)' }).onfinish = () => {
+      v.remove(); $('pedido').animate({ transform: ['scale(1)', 'scale(1.07)', 'scale(1)'] }, 260);
     };
-    bs.forEach((b, j) => b.addEventListener('click', () => { marcar(j); if (sel) form.escolher(p.m.fotos[j].cor); }));
-    sel?.addEventListener('change', () => { const j = p.m.fotos.findIndex(f => f.cor === sel.value); marcar(Math.max(0, j)); });
+  }
+  livro.addEventListener('click', e => {
+    const b = e.target.closest('[data-d]'), a = e.target.closest('.aberta'), p = a && paginas[abertas.indexOf(a)];
+    if (!p) return;
+    if (b) {
+      const d = b.parentNode, li = b.closest('li');
+      Pedido.somar(p.m, d.dataset.c, +b.dataset.d);
+      if (b.dataset.d === '1') voar(li?.querySelector('.pano, img') || a.querySelector('img'));
+      const pano = li?.querySelector('.pano'); if (pano) mostrarFoto(a, p.m, +pano.dataset.foto);
+      return;
+    }
+    const pano = e.target.closest('.pano'); if (pano) return mostrarFoto(a, p.m, +pano.dataset.foto);
+    const tira = e.target.closest('.tiras li'); if (tira) return tira.parentNode.querySelectorAll('li').forEach(l => l.classList.toggle('sim', l === tira && !l.classList.contains('sim')));
+    const cel = e.target.closest('.mosaico li:not(.placa)');
+    if (cel) {
+      const grande = [...cel.parentNode.children].find(l => l.style.getPropertyValue('--a') === 'a'), aqui = cel.style.getPropertyValue('--a');
+      if (grande === cel) return;
+      const caixas = [grande, cel].map(l => l.getBoundingClientRect());
+      grande.style.setProperty('--a', aqui); cel.style.setProperty('--a', 'a');
+      [grande, cel].forEach((l, i) => { // sai de onde estava e desliza para o lugar novo
+        const n = l.getBoundingClientRect(), v = caixas[i];
+        l.animate([{ transformOrigin: '0 0', transform: `translate(${v.left - n.left}px,${v.top - n.top}px) scale(${v.width / n.width},${v.height / n.height})`, zIndex: 2 }, { transformOrigin: '0 0', transform: 'none', zIndex: 2 }], { duration: parado.matches ? 0 : 480, easing: 'cubic-bezier(.3,.8,.2,1)' });
+      });
+    }
   });
+  function verPedido() {
+    const n = Pedido.total();
+    livro.querySelectorAll('.mais').forEach(d => {
+      const q = Pedido.quantos(MODELOS.find(m => m.slug === d.dataset.m), d.dataset.c);
+      d.classList.toggle('tem', q > 0); d.querySelector('output').textContent = q || ''; d.firstElementChild.hidden = false;
+    });
+    $('pedido').hidden = !n; $('dica').hidden = !!n;
+    $('verLista').textContent = `Ver lista (${n})`; $('mandar').href = Pedido.link();
+    $('fimL').replaceChildren(...Pedido.itens().map(i => { const li = document.createElement('li'); li.innerHTML = `<b>${i.q}</b> ${esc(i.nome)}${i.cor ? `, ${esc(i.cor.toLowerCase())}` : ''}`; return li; }));
+    if (!PDF && n) { $('fimE').href = Pedido.link(); $('fimE').textContent = 'Enviar pedido'; } else $('fimE').textContent = 'Falar no WhatsApp';
+    if (!n) $('fimE').href = wa('Olá! Vi o catálogo da Enxuga+ e quero fazer um pedido.');
+    $('fimT').textContent = n && !PDF ? 'Seu pedido' : 'Gostou? Chama no WhatsApp';
+  }
+  document.addEventListener('pedido', verPedido);
 
   // fotos só baixam quando a página está perto
   const carregar = i => abertas.slice(Math.max(0, i - 1), i + 3).forEach(a => {
@@ -67,17 +130,17 @@
   });
 
   // ---- virar páginas ----
-  const largo = matchMedia('(min-width: 900px)'), parado = matchMedia('(prefers-reduced-motion: reduce)');
-  let atual = 0, virando = null;
+    let atual = 0, virando = null;
   function marcarPagina(i) {
     atual = i; const p = paginas[i];
     carregar(i);
     abertas.forEach((a, k) => { a.classList.toggle('vista', k === i); a.inert = k !== i; });
     $('pagina').value = i; $('pagina').setAttribute('aria-valuetext', p.nome);
-    $('onde').textContent = `${p.nome} · ${i + 1} de ${paginas.length}`;
+    $('onde').innerHTML = `<span>${esc(p.nome)} · </span>${i + 1} de ${paginas.length}`;
     $('antes').disabled = !i; $('depois').disabled = i === ultima;
     $('caps').querySelectorAll('a').forEach(a => a.toggleAttribute('aria-current', a.hash === '#' + p.cat));
-    document.body.dataset.cap = p.cat || '';
+    document.body.className = `rv${p.cat ? ' c-' + p.cat : ''}`;
+    if (p.tipo === 'ret') setTimeout(() => { if (atual === i) p.m.fotos.forEach(f => { new Image().src = f.foto; }); }, 700); // as outras cores já ficam prontas
     if (!PDF) history.replaceState(null, '', i ? '#' + p.id : location.pathname + location.search);
     if ((document.documentElement.dataset.produto || '') !== (p.m?.nome || '')) { // lido pelo medicao.js
       document.documentElement.dataset.produto = p.m?.nome || '';
@@ -92,13 +155,28 @@
     const de = abertas[atual], para = abertas[i], frente = i > atual;
     marcarPagina(i);
     if (!animar || parado.matches) return;
-    // a folha leva a metade que sai na frente e a metade que chega no verso
-    const folha = document.createElement('div'); folha.className = `folha ${frente ? 'vai' : 'volta'}`; folha.setAttribute('aria-hidden', 'true'); folha.inert = true;
-    const lado = (a, k) => { const f = document.createElement('div'); f.className = 'lado ' + a.className.replace('aberta', '').replace('vista', ''); f.append(a.children[k].cloneNode(true)); f.querySelectorAll('[id]').forEach(x => x.removeAttribute('id')); return f; };
-    folha.append(lado(de, frente ? 1 : 0), lado(para, frente ? 0 : 1));
+    // a folha é feita de tiras presas umas nas outras, para dobrar como papel; cada tira mostra um pedaço das duas páginas
+    const W = livro.clientWidth, H = livro.clientHeight, S = 6, L = W / 2 / S, s = frente ? 1 : -1, tempo = { duration: 1050, easing: 'cubic-bezier(.5,.05,.25,1)' };
+    const face = (a, x, verso) => {
+      const f = document.createElement('div'), c = a.cloneNode(true); f.className = 'face' + (verso ? ' verso' : '');
+      c.classList.remove('vista', 'saindo', 'esq', 'dir'); c.style.cssText = `left:${-x}px;width:${W}px;height:${H}px`;
+      [c, ...c.querySelectorAll('[id]')].forEach(x => x.removeAttribute('id'));
+      const luz = document.createElement('i'); f.append(c, luz);
+      luz.animate({ opacity: verso ? [.5, .25, 0] : [0, .25, .5] }, tempo);
+      return f;
+    };
+    const folha = document.createElement('div'); folha.className = 'folha'; folha.setAttribute('aria-hidden', 'true'); folha.inert = true;
+    let pai = folha;
+    for (let k = 0; k < S; k++) {
+      const t = document.createElement('div'); t.className = 'tira'; t.style.cssText = `width:${L + 1.5}px;${frente ? 'left' : 'right'}:${k ? L : W / 2}px;transform-origin:${frente ? 'left' : 'right'}`;
+      t.append(face(de, frente ? W / 2 + k * L : W / 2 - (k + 1) * L), face(para, frente ? W / 2 - (k + 1) * L : W / 2 + k * L, true));
+      pai.append(t); pai = t;
+      const g = k ? 9 : 0;
+      t.animate(k ? [{ transform: 'rotateY(0)' }, { transform: `rotateY(${s * g}deg)`, offset: .3 }, { transform: `rotateY(${-s * g}deg)`, offset: .72 }, { transform: 'rotateY(0)' }] : [{ transform: 'rotateY(0)' }, { transform: `rotateY(${-s * 180}deg)` }], { ...tempo, fill: 'forwards' });
+    }
     de.classList.add('saindo', frente ? 'esq' : 'dir');
     livro.append(folha);
-    virando = folha.animate([{ transform: 'rotateY(0)' }, { transform: `rotateY(${frente ? -180 : 180}deg)` }], { duration: 850, easing: 'cubic-bezier(.45,.05,.3,1)' });
+    virando = folha.animate({ zIndex: [3, 3] }, tempo.duration); // só marca o tempo: opacidade aqui achataria o 3D
     virando.onfinish = () => { folha.remove(); de.classList.remove('saindo', 'esq', 'dir'); virando = null; };
   }
   const irId = id => { const i = paginas.findIndex(p => p.id === id); if (i >= 0) ir(i); return i >= 0; };
@@ -140,11 +218,11 @@
   livro.addEventListener('click', e => { const f = e.target.closest('[data-zoom]'); if (f && largo.matches) { f.classList.toggle('perto'); mirar(f, e); } });
   livro.addEventListener('pointermove', e => { const f = e.target.closest('.perto'); if (f) mirar(f, e); });
   livro.addEventListener('pointerout', e => { const f = e.target.closest('.perto'); if (f && !f.contains(e.relatedTarget)) f.classList.remove('perto'); });
-  function mirar(f, e) { const r = f.getBoundingClientRect(); f.firstElementChild.style.transformOrigin = `${(e.clientX - r.left) / r.width * 100}% ${(e.clientY - r.top) / r.height * 100}%`; }
+  function mirar(f, e) { const r = f.getBoundingClientRect(); f.lastElementChild.style.transformOrigin = `${(e.clientX - r.left) / r.width * 100}% ${(e.clientY - r.top) / r.height * 100}%`; }
 
   // ---- índice com busca ----
   const lista = $('lista');
-  lista.innerHTML = MODELOS.map(m => `<a href="#${m.slug}" class="c-${m.cat}"><i data-bg="fotos/catalogo/${m.slug}.webp" style="${mini(m, 0)}"></i><b>${esc(m.nome)}</b><span>${conta(m) || CATEGORIAS[m.cat][0]}</span></a>`).join('');
+  lista.innerHTML = MODELOS.map(m => `<a href="#${m.slug}" class="c-${m.cat}"><i data-bg="fotos/catalogo/${m.slug}.webp" style="${lado(m.fotos.length, 0)}"></i><b>${esc(m.nome)}</b><span>${conta(m) || CATEGORIAS[m.cat][0]}</span></a>`).join('');
   $('abreIndice').addEventListener('click', () => {
     lista.querySelectorAll('[data-bg]').forEach(x => { x.style.backgroundImage = `url(${x.dataset.bg})`; x.removeAttribute('data-bg'); });
     $('indice').showModal();
@@ -155,13 +233,13 @@
     const q = semAcento(e.target.value); let n = 0;
     [...lista.children].forEach((a, i) => {
       const m = MODELOS[i], j = m.fotos.findIndex(f => q && semAcento(f.cor).includes(q)), ok = !q || j >= 0 || semAcento(m.nome + ' ' + CATEGORIAS[m.cat][0]).includes(q);
-      a.hidden = !ok; n += ok; a.firstChild.style.cssText = `background-image:url(fotos/catalogo/${m.slug}.webp);${mini(m, Math.max(0, j))}`;
+      a.hidden = !ok; n += ok; a.firstChild.style.cssText = `background-image:url(fotos/catalogo/${m.slug}.webp);${lado(m.fotos.length, Math.max(0, j))}`;
     });
     $('nada').hidden = n > 0;
   });
 
   // ---- barra ----
-  $('verPedido').addEventListener('click', () => Pedido.abrir());
+  $('verLista').addEventListener('click', () => Pedido.abrir());
   $('enviar').addEventListener('click', async () => {
     const url = location.href, titulo = `${paginas[atual].nome} | Catálogo Enxuga+`;
     try {
@@ -169,6 +247,5 @@
       await navigator.clipboard.writeText(url); $('onde').textContent = 'Link desta página copiado';
     } catch (e) { if (e.name !== 'AbortError') $('onde').textContent = 'Copie o link na barra de endereço'; }
   });
-  if (!document.documentElement.requestFullscreen) $('cheia').hidden = true;
-  $('cheia').addEventListener('click', () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {}));
+  verPedido();
 }

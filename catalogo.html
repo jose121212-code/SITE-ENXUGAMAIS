@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/styles.css">
 <link rel="stylesheet" href="css/carrinho.css">
 <link rel="stylesheet" href="css/catalogo.css">
@@ -29,20 +29,24 @@
   <div class="wrap">
     <a href="index.html" class="brand"><img src="assets/logo.webp" alt="Enxuga+, voltar ao site" width="900" height="296"></a>
     <nav class="rv-caps" id="caps" aria-label="Capítulos"></nav>
+    <button type="button" class="rv-ico" id="enviar" aria-label="Compartilhar esta página"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 7.5 12 3.5l4 4M5 12v8h14v-8"/></svg></button>
     <a class="rv-pdf" href="catalogo.pdf" download="Catalogo-Enxuga.pdf">Baixar PDF</a>
   </div>
 </header>
 <main class="rv-mesa" id="mesa">
   <h1 class="ped-oculto">Catálogo de atacado Enxuga+</h1>
-  <button type="button" class="rv-seta" id="antes" aria-label="Página anterior">‹</button>
+  <button type="button" class="rv-seta" id="antes" aria-label="Página anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 4-8 8 8 8"/></svg></button>
   <div class="rv-livro" id="livro"></div>
-  <button type="button" class="rv-seta" id="depois" aria-label="Próxima página">›</button>
+  <button type="button" class="rv-seta" id="depois" aria-label="Próxima página"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 4 8 8-8 8"/></svg></button>
 </main>
 <footer class="rv-barra">
-  <button type="button" id="abreIndice"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg><span>Todos os modelos</span></button>
-  <div class="rv-onde"><input type="range" id="pagina" min="0" value="0" aria-label="Ir para a página"><p id="onde" role="status"></p></div>
-  <button type="button" id="enviar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 7.5 12 3.5l4 4M5 12v8h14v-8"/></svg><span>Compartilhar</span></button>
-  <button type="button" id="cheia"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg><span>Tela cheia</span></button>
+  <button type="button" class="rv-ico" id="abreIndice" aria-label="Todos os modelos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg><span>Todos os modelos</span></button>
+  <div class="rv-onde"><p id="onde" role="status"></p><input type="range" id="pagina" min="0" value="0" aria-label="Ir para a página"></div>
+  <p class="rv-dica" id="dica">Toque no <b>+</b> para montar o pedido</p>
+  <div class="rv-pedido" id="pedido" hidden>
+    <button type="button" id="verLista"></button>
+    <a class="btn btn-solid" id="mandar" target="_blank" rel="noopener">Enviar pedido</a>
+  </div>
 </footer>
 <dialog class="rv-indice" id="indice" aria-labelledby="indiceT">
   <div class="ped-topo"><h2 id="indiceT">Todos os modelos</h2><button type="button" class="lb-close" id="fechaIndice" aria-label="Fechar">×</button></div>
