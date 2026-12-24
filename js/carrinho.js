@@ -106,7 +106,7 @@ const Pedido = (() => {
       <p class="ped-contato" role="status"></p>
     </fieldset>
     <a class="btn btn-solid ped-enviar" target="_blank" rel="noopener">Enviar pedido pelo WhatsApp</a>
-    <p class="ped-nota">O site não cobra nada. Preço, pagamento e frete são combinados com a fábrica no WhatsApp.</p>
+    <p class="ped-nota">Pedido mínimo de R$ 1.000. O site não cobra nada: preço, pagamento e frete são combinados com a fábrica no WhatsApp.</p>
     <button type="button" class="ped-link ped-limpar">Esvaziar pedido</button>
   </div>
 </div>`;

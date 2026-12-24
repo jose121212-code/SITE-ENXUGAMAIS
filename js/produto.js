@@ -68,7 +68,7 @@
     for (const [k, v] of [['Gramatura', m.ficha.gramatura], ['Medidas', m.ficha.medidas], ['Composição', m.ficha.composicao], ['Peças por fardo', m.ficha.fardo], [m.cat === 'panos' ? 'Opções' : 'Cores', String(m.n || m.cores.length)]]) {
       const tr = el('tr'); tr.append(el('th', '', k), el('td', '', v)); ficha.append(tr);
     }
-    const nota = el('p', 'nota', m.fardo ? FARDO : 'Venda no atacado. Consulte quantidades mínimas no WhatsApp.');
+    const nota = el('p', 'nota', m.fardo ? FARDO : 'Venda no atacado, com pedido mínimo de R$ 1.000.');
     const video = el('div', 'vazio', 'Vídeos deste produto em breve.');
     const aval = el('div', 'vazio');
     aval.innerHTML = 'Ainda não há avaliações publicadas. Já compra da gente? <a target="_blank" rel="noopener">Mande sua avaliação pelo WhatsApp</a>.';

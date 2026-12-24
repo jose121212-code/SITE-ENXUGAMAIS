@@ -27,7 +27,7 @@
 <link rel="stylesheet" href="css/carrinho.css">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
-{"@type":"Organization","@id":"https://enxugamais.com/#empresa","name":"Enxuga+","alternateName":"Tecelagem Ezequiel Dantas","url":"https://enxugamais.com/","logo":"https://enxugamais.com/assets/logo.png","image":"https://enxugamais.com/fotos/compartilhar.jpg","description":"Tecelagem que vende mantas, redes, panos de prato e toalhas no atacado para lojistas.","taxID":"28.314.570/0001-75","telephone":"+55 83 99973-9293","address":{"@type":"PostalAddress","addressRegion":"PB","addressCountry":"BR"},"areaServed":{"@type":"Country","name":"Brasil"},"contactPoint":{"@type":"ContactPoint","contactType":"sales","telephone":"+55 83 99973-9293","availableLanguage":"pt-BR","hoursAvailable":[{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],"opens":"07:00","closes":"12:00"},{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],"opens":"13:00","closes":"18:00"}]}},
+{"@type":"Organization","@id":"https://enxugamais.com/#empresa","name":"Enxuga+","alternateName":"Tecelagem Ezequiel Dantas","url":"https://enxugamais.com/","logo":"https://enxugamais.com/assets/logo.png","image":"https://enxugamais.com/fotos/compartilhar.jpg","description":"Tecelagem que vende mantas, redes, panos de prato e toalhas no atacado para lojistas.","sameAs":["https://www.instagram.com/enxuga_/"],"taxID":"28.314.570/0001-75","telephone":"+55 83 99973-9293","address":{"@type":"PostalAddress","addressLocality":"São Bento","addressRegion":"PB","addressCountry":"BR"},"areaServed":{"@type":"Country","name":"Brasil"},"contactPoint":{"@type":"ContactPoint","contactType":"sales","telephone":"+55 83 99973-9293","availableLanguage":"pt-BR","hoursAvailable":[{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],"opens":"07:00","closes":"12:00"},{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],"opens":"13:00","closes":"18:00"}]}},
 {"@type":"WebSite","@id":"https://enxugamais.com/#site","url":"https://enxugamais.com/","name":"Enxuga+","inLanguage":"pt-BR","publisher":{"@id":"https://enxugamais.com/#empresa"}}
 ]}
 </script>
@@ -88,7 +88,7 @@ try { if (sessionStorage.intro) document.documentElement.classList.add('sem-intr
       <h1>Aconchego que vende na sua loja</h1>
       <p>Mantas, redes, panos de prato e toalhas com preço de fábrica para lojistas e revendedores.</p>
       <div class="actions">
-        <a data-wa class="btn btn-solid" href="#">Pedir catálogo no WhatsApp</a>
+        <a data-wa data-msg="Olá! Vi o site da Enxuga+ e quero receber a tabela de preços de atacado." class="btn btn-solid" href="#">Pedir tabela de preços</a>
         <a class="btn btn-line light" href="catalogo.html">Folhear o catálogo</a>
       </div>
     </div>
@@ -97,8 +97,8 @@ try { if (sessionStorage.intro) document.documentElement.classList.add('sem-intr
   <section class="perks">
     <div class="wrap">
       <div><strong>Direto da fábrica</strong><span>Sem intermediários</span></div>
-      <div><strong>Atacado</strong><span>Preço para revenda</span></div>
-      <div><strong>Pedido pelo WhatsApp</strong><span>Atendimento direto</span></div>
+      <div><strong>Pedido mínimo R$&nbsp;1.000</strong><span>Preço de atacado</span></div>
+      <div><strong>Sai em até 5 dias úteis</strong><span>Após o pagamento</span></div>
       <div><strong>Envio para o Brasil</strong><span>Consulte o frete</span></div>
     </div>
   </section>
@@ -166,14 +166,27 @@ try { if (sessionStorage.intro) document.documentElement.classList.add('sem-intr
     </div>
   </section>
 
+  <section id="fabrica" class="fabrica">
+    <div class="wrap">
+      <div class="fab-texto">
+        <p class="eyebrow">Por dentro da fábrica</p>
+        <h2>Feito em São Bento, na Paraíba</h2>
+        <p>Do fio no tear ao fardo pronto para envio. Os vídeos foram gravados na nossa produção.</p>
+        <a class="btn btn-line" href="#sobre">Conheça a empresa</a>
+      </div>
+      <figure><video controls muted loop playsinline preload="none" width="540" height="960" poster="fotos/fabrica-mantas.webp" src="fotos/fabrica-mantas.mp4" aria-label="Mantas: do fio ao tear"></video><figcaption>Mantas: do fio ao tear</figcaption></figure>
+      <figure><video controls muted loop playsinline preload="none" width="540" height="960" poster="fotos/fabrica-toalhas.webp" src="fotos/fabrica-toalhas.mp4" aria-label="Toalhas: do corte ao fardo"></video><figcaption>Toalhas: do corte ao fardo</figcaption></figure>
+    </div>
+  </section>
+
   <section id="compra-segura" class="valores seguro">
     <div class="wrap">
       <h2>Compre com segurança</h2>
       <ul>
-        <li><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 42V14l16-8 16 8v28"/><path d="M18 42V28h12v14M8 42h32M18 18h12"/></svg><h3>Empresa registrada</h3><p>Enxuga+ · Tecelagem Ezequiel Dantas<br>CNPJ 28.314.570/0001-75<br>Paraíba</p></li>
+        <li><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 42V14l16-8 16 8v28"/><path d="M18 42V28h12v14M8 42h32M18 18h12"/></svg><h3>Empresa registrada</h3><p>Enxuga+ · Tecelagem Ezequiel Dantas<br>CNPJ 28.314.570/0001-75<br>São Bento, Paraíba</p></li>
         <li><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="11" width="38" height="26" rx="3"/><path d="M5 19h38M11 30h8"/></svg><h3>Formas de pagamento</h3><p>Pix, boleto, transferência bancária e link de pagamento. Combine a melhor opção no atendimento.</p></li>
         <li><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M12 5h17l9 9v29H12Z"/><path d="M29 5v9h9M18 24h14M18 30h14M18 36h8"/></svg><h3>Nota fiscal</h3><p>Precisa de nota fiscal? É só pedir: ela vai junto com a mercadoria e também pelo WhatsApp.</p></li>
-        <li><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M4 12h24v20H4ZM28 19h9l7 7v6H28"/><circle cx="12" cy="35" r="4"/><circle cx="36" cy="35" r="4"/></svg><h3>Entrega para todo o Brasil</h3><p>Transportadoras e excursões parceiras. <a href="entregas.html">Veja quem entrega no seu estado</a>.</p></li>
+        <li><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M4 12h24v20H4ZM28 19h9l7 7v6H28"/><circle cx="12" cy="35" r="4"/><circle cx="36" cy="35" r="4"/></svg><h3>Entrega para todo o Brasil</h3><p>O pedido sai da fábrica em até 5 dias úteis após o pagamento, por transportadoras e excursões parceiras. <a href="entregas.html">Veja quem entrega no seu estado</a>.</p></li>
         <li><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 5 8 11v12c0 10 7 17 16 20 9-3 16-10 16-20V11Z"/><path d="m17 24 5 5 9-10"/></svg><h3>Garantia de qualidade</h3><p>Peça com defeito de fabricação? Avise pelo WhatsApp em até 5 dias após o recebimento e nós resolvemos.</p></li>
         <li><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 9h34v22H22l-9 8v-8H7Z"/><path d="M15 18h18M15 24h11"/></svg><h3>Atendimento de verdade</h3><p>Você fala com a fábrica pelo WhatsApp, de segunda a sábado, das 7h às 12h e das 13h às 18h.</p></li>
       </ul>
@@ -233,11 +246,11 @@ try { if (sessionStorage.intro) document.documentElement.classList.add('sem-intr
   <div class="page-banner"><div class="wrap"><h2>Sobre nós</h2><p>Início / Sobre nós</p></div></div>
   <section class="about">
     <div class="wrap about-grid">
-      <div class="about-photo photo"><img src="fotos/mantas-tijolinho.webp" alt="Manta Tijolinho da tecelagem Ezequiel Dantas" loading="lazy"></div>
+      <div class="about-photo photo"><img src="fotos/fabrica-mantas.webp" alt="Tear em funcionamento na tecelagem" loading="lazy"></div>
       <div>
         <p class="eyebrow">Tecelagem Ezequiel Dantas</p>
         <h2>Da nossa tecelagem para a sua prateleira</h2>
-        <p>A Enxuga+ é a marca da Tecelagem Ezequiel Dantas. Trabalhamos com mantas, redes, panos de prato e toalhas e atendemos o lojista direto da fábrica, com preço de atacado e sem atravessador.</p>
+        <p>A Enxuga+ é a marca da Tecelagem Ezequiel Dantas, de São Bento, na Paraíba. Trabalhamos com mantas, redes, panos de prato e toalhas e atendemos o lojista direto da fábrica, com preço de atacado e sem atravessador.</p>
         <a class="btn btn-solid" href="#produtos">Ver produtos</a>
       </div>
     </div>
@@ -288,7 +301,7 @@ try { if (sessionStorage.intro) document.documentElement.classList.add('sem-intr
   <section class="contact">
     <div class="wrap contact-grid">
       <a data-wa class="contact-card" href="#"><strong>WhatsApp</strong><span>(83) 99973-9293</span><em>Chamar agora ›</em></a>
-      <a class="contact-card" href="https://instagram.com/" target="_blank" rel="noopener"><strong>Instagram</strong><span>Fotos e novidades</span><em>Abrir ›</em></a>
+      <a class="contact-card" href="https://www.instagram.com/enxuga_/" target="_blank" rel="noopener"><strong>Instagram</strong><span>@enxuga_</span><em>Abrir ›</em></a>
       <div class="contact-card"><strong>Atendimento</strong><span>Segunda a sábado, 7h às 12h e 13h às 18h</span><em>Pedidos no atacado</em></div>
     </div>
   </section>
@@ -296,9 +309,9 @@ try { if (sessionStorage.intro) document.documentElement.classList.add('sem-intr
     <div class="wrap">
       <h2>Como comprar</h2>
       <ol>
-        <li><b>1</b><h3>Chame no WhatsApp</h3><p>Diga o que procura e receba o catálogo com a tabela de atacado.</p></li>
-        <li><b>2</b><h3>Monte seu pedido</h3><p>Escolha modelos, cores e quantidades aqui no site e mande a lista pronta pelo WhatsApp.</p></li>
-        <li><b>3</b><h3>Receba na sua loja</h3><p>Combinamos pagamento e frete, e o pedido sai da fábrica para você.</p></li>
+        <li><b>1</b><h3>Chame no WhatsApp</h3><p>Diga o que procura e receba a tabela de preços de atacado.</p></li>
+        <li><b>2</b><h3>Monte seu pedido</h3><p>Escolha modelos, cores e quantidades aqui no site e mande a lista pronta pelo WhatsApp. O pedido mínimo é de R$&nbsp;1.000.</p></li>
+        <li><b>3</b><h3>Receba na sua loja</h3><p>Combinamos pagamento e frete. Depois do pagamento, o pedido sai da fábrica em até 5 dias úteis.</p></li>
       </ol>
       <a data-wa class="btn btn-solid" href="#">Quero fazer um pedido</a>
     </div>
@@ -322,7 +335,7 @@ try { if (sessionStorage.intro) document.documentElement.classList.add('sem-intr
     <div>
       <h3>Contato</h3>
       <a data-wa href="#">WhatsApp (83) 99973-9293</a>
-      <a href="https://instagram.com/" target="_blank" rel="noopener">Instagram</a>
+      <a href="https://www.instagram.com/enxuga_/" target="_blank" rel="noopener">Instagram</a>
       <a href="#como-comprar">Como comprar</a>
       <a href="#compra-segura">Compra segura</a>
       <a href="entregas.html">Entregas</a>
