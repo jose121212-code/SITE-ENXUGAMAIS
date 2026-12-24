@@ -35,7 +35,7 @@
   const $ = id => document.getElementById(id);
   const shopGrid = $('shopGrid'), shopMore = $('shopMore');
   const selo = m => `${m.n} ${m.cat === 'panos' ? (m.n > 1 ? 'opções' : 'opção') : (m.n > 1 ? 'cores' : 'cor')}`;
-  const thumb = m => { const img = el('img'); img.src = `fotos/produtos/${m.cores[0].k}.jpg?v=2`; img.alt = ''; img.loading = 'lazy'; return img; };
+  const thumb = m => { const img = el('img'); img.src = `fotos/produtos/${m.cores[0].k}.jpg?v=3`; img.alt = ''; img.loading = 'lazy'; return img; };
 
   // lateral: categorias (com os modelos abrindo pela setinha) e alguns produtos com foto
   const sideCats = $('sideCats');
@@ -124,7 +124,7 @@
     lbColors.hidden = m.cores.length < 2;
     lbColors.replaceChildren(...m.cores.map(c => {
       const b = el('button', 'chip'); b.type = 'button';
-      const img = el('img'); img.src = `fotos/produtos/${c.k}.jpg?v=2`; img.alt = ''; img.loading = 'lazy';
+      const img = el('img'); img.src = `fotos/produtos/${c.k}.jpg?v=3`; img.alt = ''; img.loading = 'lazy';
       b.append(img, el('span', '', c.cor));
       b.addEventListener('click', () => { showColor(m, c); lb.querySelector('.ped-form').escolher(c.cor); });
       return b;
@@ -146,7 +146,7 @@
       const faixa = Math.floor(i / POR_FAIXA), pos = i % POR_FAIXA;
       const qtd = Math.min(POR_FAIXA, p.g - faixa * POR_FAIXA);
       const s = el('div', 'lb-slide'), img = el('div', 'lb-img');
-      s.dataset.bg = `url(g/${idx}-${faixa + 1}.jpg?v=2)`;
+      s.dataset.bg = `url(g/${idx}-${faixa + 1}.jpg?v=3)`;
       img.setAttribute('role', 'img'); img.setAttribute('aria-label', `${p.n}, foto ${i + 1} de ${p.g}`);
       img.style.backgroundSize = `100% ${qtd * 100}%`;
       img.style.backgroundPosition = `0 ${qtd > 1 ? pos / (qtd - 1) * 100 : 0}%`;

@@ -4,7 +4,7 @@
   const modo = new URLSearchParams(location.search).get('pdf'), PDF = modo !== null, CEL = modo === 'cel';
   document.documentElement.classList.toggle('cel', CEL);
   const SITE = 'https://enxugamais.com';
-  const V = '?v=3'; // mudar quando as fotos forem refeitas, para o navegador do cliente não mostrar as antigas
+  const V = '?v=4'; // mudar quando as fotos forem refeitas, para o navegador do cliente não mostrar as antigas
   // no celular entram as cópias leves das fotos (ferramentas/fotos_celular.py)
   const leve = CEL || (!PDF && innerWidth < 900);
   const arq = src => (leve ? src.replace('fotos/catalogo/', 'fotos/catalogo/m/').replace('-1600', '-800') : src) + V;
@@ -20,7 +20,7 @@
   };
   const doCap = c => MODELOS.filter(m => m.cat === c);
   const lado = (n, j) => `background-size:${n * 100}% 100%;background-position:${n > 1 ? j / (n - 1) * 100 : 0}% 0`;
-  const curto = m => esc(m.nome.replace(/^(Manta|Rede|Toalha) (?!de Rosto)/, '').replace('Pano de prato ', ''));
+  const curto = m => esc(m.nome.replace(/^(Manta|Rede|Toalha) (?!de )/, '').replace('Pano de prato ', ''));
   const conta = m => m.n < 2 ? '' : `${m.n} ${m.cat === 'panos' ? 'opções' : 'cores'}`;
   // ---- páginas ----
   const img = (src, alt = '') => `<img data-src="${arq(src)}" alt="${esc(alt)}">`;
