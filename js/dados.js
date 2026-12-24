@@ -147,7 +147,7 @@ const MODELOS = Object.entries(CATEGORIAS).flatMap(([id, [, nomes]]) => nomes.ma
   return { nome, cat: id, cores, n, fardo: id !== 'panos' && cores.length > 1 };
 }));
 console.assert(MODELOS.every(m => m.cores.length), 'modelo sem produto');
-// Ficha técnica de cada modelo. shortcut: valores XX/YY provisórios até a fábrica mandar os dados reais.
+// Ficha técnica de cada modelo. Redes: comprimento x largura e peso da peça; as outras linhas usam gramatura. shortcut: valores XX/YY provisórios até a fábrica mandar os dados reais.
 const FICHA = {
   'Manta Uga': { gramatura: 'XX g/m²', medidas: 'XX x YY cm', composicao: 'XX% algodão', fardo: 'XX peças' },
   'Manta Oslo': { gramatura: 'XX g/m²', medidas: 'XX x YY cm', composicao: 'XX% algodão', fardo: 'XX peças' },
@@ -155,18 +155,18 @@ const FICHA = {
   'Manta Crochê': { gramatura: 'XX g/m²', medidas: 'XX x YY cm', composicao: 'XX% algodão', fardo: 'XX peças' },
   'Xale King': { gramatura: 'XX g/m²', medidas: 'XX x YY cm', composicao: 'XX% algodão', fardo: 'XX peças' },
   'Xale Casal': { gramatura: 'XX g/m²', medidas: 'XX x YY cm', composicao: 'XX% algodão', fardo: 'XX peças' },
-  'Rede Tijubana': { gramatura: 'XX g/m²', medidas: 'XX x YY cm', composicao: 'XX% algodão', fardo: 'XX peças' },
-  'Rede Jeans Top': { gramatura: 'XX g/m²', medidas: 'XX x YY cm', composicao: 'XX% algodão', fardo: 'XX peças' },
-  'Rede Indiana': { gramatura: 'XX g/m²', medidas: 'XX x YY cm', composicao: 'XX% algodão', fardo: 'XX peças' },
-  'Rede Bucho de Boi': { gramatura: 'XX g/m²', medidas: 'XX x YY cm', composicao: 'XX% algodão', fardo: 'XX peças' },
-  'Rede Cinzão': { gramatura: 'XX g/m²', medidas: 'XX x YY cm', composicao: 'XX% algodão', fardo: 'XX peças' },
-  'Rede Amazonas': { gramatura: 'XX g/m²', medidas: 'XX x YY cm', composicao: 'XX% algodão', fardo: 'XX peças' },
-  'Rede Estrela Guia': { gramatura: 'XX g/m²', medidas: 'XX x YY cm', composicao: 'XX% algodão', fardo: 'XX peças' },
-  'Rede Jeans Simples': { gramatura: 'XX g/m²', medidas: 'XX x YY cm', composicao: 'XX% algodão', fardo: 'XX peças' },
-  'Rede Sola a Sol Bordada': { gramatura: 'XX g/m²', medidas: 'XX x YY cm', composicao: 'XX% algodão', fardo: 'XX peças' },
-  'Rede Flor do Caribe': { gramatura: 'XX g/m²', medidas: 'XX x YY cm', composicao: 'XX% algodão', fardo: 'XX peças' },
-  'Rede de Caça': { gramatura: 'XX g/m²', medidas: 'XX x YY cm', composicao: 'XX% algodão', fardo: 'XX peças' },
-  'Rede Pernambucana': { gramatura: 'XX g/m²', medidas: 'XX x YY cm', composicao: 'XX% algodão', fardo: 'XX peças' },
+  'Rede Tijubana': { peso: '1,876 kg', medidas: '2,80 x 1,65 m', composicao: 'XX% algodão', fardo: 'XX peças' },
+  'Rede Jeans Top': { peso: '2,122 kg', medidas: '2,55 x 1,68 m', composicao: 'XX% algodão', fardo: 'XX peças' },
+  'Rede Indiana': { peso: '1,400 kg', medidas: '2,60 x 1,70 m', composicao: 'XX% algodão', fardo: 'XX peças' },
+  'Rede Bucho de Boi': { peso: '2,990 kg', medidas: '2,75 x 1,70 m', composicao: 'XX% algodão', fardo: 'XX peças' },
+  'Rede Cinzão': { peso: '1,500 kg', medidas: '2,44 x 1,60 m', composicao: 'XX% algodão', fardo: 'XX peças' },
+  'Rede Amazonas': { peso: '800 g', medidas: '2,50 x 1,70 m', composicao: 'Nylon', fardo: 'XX peças' },
+  'Rede Estrela Guia': { peso: '2,128 kg', medidas: '2,75 x 1,75 m', composicao: 'XX% algodão', fardo: 'XX peças' },
+  'Rede Jeans Simples': { peso: '1,268 kg', medidas: 'XX x YY m', composicao: 'XX% algodão', fardo: 'XX peças' },
+  'Rede Sola a Sol Bordada': { peso: '1,528 kg', medidas: '2,65 x 1,60 m', composicao: 'XX% algodão', fardo: 'XX peças' },
+  'Rede Flor do Caribe': { peso: '2,690 kg', medidas: '2,60 x 1,80 m', composicao: 'XX% algodão', fardo: 'XX peças' },
+  'Rede de Caça': { peso: '1,100 kg', medidas: '2,30 x 1,80 m', composicao: 'XX% algodão', fardo: 'XX peças' },
+  'Rede Pernambucana': { peso: 'XX kg', medidas: 'XX x YY m', composicao: 'XX% algodão', fardo: 'XX peças' },
   'Pano de prato 45x75': { gramatura: 'XX g/m²', medidas: 'XX x YY cm', composicao: 'XX% algodão', fardo: 'XX peças' },
   'Pano de prato 45x85': { gramatura: 'XX g/m²', medidas: 'XX x YY cm', composicao: 'XX% algodão', fardo: 'XX peças' },
   'Pano de prato 70x90': { gramatura: 'XX g/m²', medidas: 'XX x YY cm', composicao: 'XX% algodão', fardo: 'XX peças' },
@@ -181,7 +181,7 @@ const FICHA = {
   'Toalha de Rosto Amor': { gramatura: 'XX g/m²', medidas: 'XX x YY cm', composicao: 'XX% algodão', fardo: 'XX peças' },
 };
 const slug = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-MODELOS.forEach(m => { m.slug = slug(m.nome); m.ficha = FICHA[m.nome]; });
+MODELOS.forEach(m => { m.slug = slug(m.nome); m.ficha = FICHA[m.nome]; m.medida = m.ficha && [m.ficha.medidas, m.ficha.peso].filter(v => v && !v.includes('XX')).join(' · '); });
 console.assert(MODELOS.every(m => m.ficha), 'modelo sem ficha técnica');
 // Fotos de cada modelo no catálogo: uma por cor; quem não tem cores mostra até 8 fotos. n = posição na galeria (g/)
 // Melhores fotos de cada um, na ordem em que aparecem; a primeira é a grande.

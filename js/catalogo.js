@@ -37,7 +37,7 @@
       ...(cores.length ? [] : [`<li class="toda sem"><span><b>Quantidade</b></span>${mais(m, m.cores[0].cor)}</li>`]),
     ];
     const fotos = outras.length > 1 ? `<div class="fotos">${outras.map(f => `<button type="button" class="ver" data-foto="${m.fotos.indexOf(f)}" aria-label="Ver foto ${m.fotos.indexOf(f) + 1}"><i data-bg="${arq(`fotos/catalogo/${m.slug}.webp`)}" style="${lado(m.fotos.length, m.fotos.indexOf(f))}"></i></button>`).join('')}</div>` : '';
-    return `<div class="foto" data-zoom>${img(m.fotos[capa].foto, m.nome)}</div><div class="ficha"><header><h2>${esc(m.nome)}</h2><p>${conta(m) || CATEGORIAS[m.cat][0]}</p></header>
+    return `<div class="foto" data-zoom>${img(m.fotos[capa].foto, m.nome)}</div><div class="ficha"><header><h2>${esc(m.nome)}</h2><p>${[conta(m) || CATEGORIAS[m.cat][0], m.medida].filter(Boolean).join(' · ')}</p></header>
 <ul class="linhas l${cores.length}">${linhas.join('')}</ul>${fotos}<p class="so-pdf acoes"><a href="${wa(`Olá! Vi ${m.nome} no catálogo e quero o preço de atacado.`)}">Pedir no WhatsApp</a><a href="${SITE}/catalogo#${m.slug}">Ver no catálogo interativo</a><span data-pag="${m.slug}"></span></p></div>`;
   }
 

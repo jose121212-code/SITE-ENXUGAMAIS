@@ -137,7 +137,7 @@
 @media screen and (min-width: 900px) and (max-width: 1240px) { #pagina { width: 130px; } .rv-barra > .rv-ico span { display: none; } .rv-onde p { min-width: 11em; } .rv-caps a { padding: 0 14px; } }
 @media screen and (min-width: 900px) and (max-height: 800px) {
   .rv-livro { width: min(100vw - 150px, (100dvh - 172px) * 2.15); }
-  .ficha { gap: 1.8cqb; padding-block: 2cqb; } .ficha header { display: flex; align-items: baseline; gap: 14px; }
+  .ficha { gap: 1.8cqb; padding-block: 2cqb; } .ficha header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 14px; }
   .mais { height: 34px; } .mais button { width: 34px; height: 32px; } .ver { font-size: .95rem; }
 }
 

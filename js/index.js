@@ -121,6 +121,7 @@
     document.getElementById('lbName').textContent = m.nome;
     lbNote.textContent = m.fardo ? FARDO : '';
     lbNote.hidden = !m.fardo;
+    const med = document.getElementById('lbMed'); med.textContent = m.medida; med.hidden = !m.medida;
     lbColors.hidden = m.cores.length < 2;
     lbColors.replaceChildren(...m.cores.map(c => {
       const b = el('button', 'chip'); b.type = 'button';

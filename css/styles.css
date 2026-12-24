@@ -211,7 +211,7 @@ a.contact-card:hover { border-color: var(--pink); transform: translateY(-4px); }
 .lb-head span { font-size: .85rem; color: var(--muted); font-variant-numeric: tabular-nums; }
 .lb-close { width: 44px; height: 44px; border: 0; background: none; font-size: 1.9rem; line-height: 1; color: var(--navy); cursor: pointer; }
 .lb-stage { position: relative; flex: 1; min-height: 0; display: flex; }
-.lb-head, .lb-colors, .lb-note, .lb-foot { flex-shrink: 0; }
+.lb-head, .lb-colors, .lb-med, .lb-note, .lb-foot { flex-shrink: 0; }
 .lb-track { flex: 1; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; background: var(--cream); }
 .lb-track::-webkit-scrollbar { display: none; }
 .lb-slide { flex: 0 0 100%; min-width: 0; scroll-snap-align: center; display: grid; place-items: center; height: auto; }
@@ -229,6 +229,7 @@ a.contact-card:hover { border-color: var(--pink); transform: translateY(-4px); }
 .chip[aria-pressed="true"] { color: var(--navy); font-weight: 500; }
 .chip[aria-pressed="true"] img { border-color: var(--pink); outline-color: var(--pink); }
 .chip:focus-visible { outline: 2px solid var(--pink); outline-offset: 2px; }
+.lb-med { margin: 8px 20px 0; font-size: .95rem; color: var(--navy); }
 .lb-note { margin: 10px 20px 0; padding: 10px 14px; background: #fdf0f7; border-left: 3px solid var(--pink); font-size: .85rem; color: var(--navy); }
 .lb-foot { padding: 16px 20px; text-align: center; border-top: 1px solid #eceef4; }
 .lb button:focus-visible { outline: 2px solid var(--pink); outline-offset: 2px; }
@@ -468,3 +469,10 @@ a.contact-card:hover { border-color: var(--pink); transform: translateY(-4px); }
 .texto .btn { margin: 8px 10px 0 0; text-decoration: none; }
 .bloco { padding: 20px 0 70px; }
 .bloco .card-cta { transform: none; }
+
+/* Janela do produto em tela baixa: menos espaço no texto, mais na foto */
+@media (max-height: 760px) {
+  .lb-head { padding: 4px 16px; } .lb-colors { padding-top: 8px; } .lb-colors img, .lb-colors i { width: 46px; height: 46px; }
+  .lb-med { margin-top: 4px; } .lb-note { margin-top: 6px; padding: 5px 10px; font-size: .78rem; line-height: 1.35; }
+  .lb-foot { padding: 8px 16px; } .lb-foot .ped-form { margin-bottom: 4px; } .lb-foot .btn-line { padding: 8px 14px; border: 0; }
+}
