@@ -134,12 +134,13 @@ const PRODUTOS = [
 ];
 const CATEGORIAS = {
   mantas: ['Mantas', ['Manta Uga', 'Manta Oslo', 'Manta Tijolinho', 'Manta Crochê', 'Xale King', 'Xale Casal']],
-  redes: ['Redes', ['Rede Tijubana', 'Rede Jeans Top', 'Rede Indiana', 'Rede Bucho de Boi', 'Rede Cinzão', 'Rede Amazonas', 'Rede Estrela Guia', 'Rede Jeans Simples', 'Rede Sola a Sol Bordada', 'Rede Flor do Caribe', 'Rede de Caça', 'Rede Pernambucana']],
+  redes: ['Redes', ['Rede Tijubana', 'Rede Jeans Top', 'Rede Bucho de Boi', 'Rede Cinzão', 'Rede Amazonas', 'Rede Estrela Guia', 'Rede Jeans Simples', 'Rede Sola a Sol Bordada', 'Rede Flor do Caribe', 'Rede de Caça', 'Rede Pernambucana']],
   panos: ['Panos de prato', ['Pano de prato 45x75', 'Pano de prato 45x85', 'Pano de prato 70x90', 'Kit Semaninha']],
   toalhas: ['Toalhas', ['Toalha Elegance', 'Toalha Lírios', 'Toalha Paixão', 'Toalha Julietti', 'Toalha Amor', 'Toalha Folha', 'Toalha Manhattan', 'Toalha de Rosto Amor']],
 };
 const FARDO = 'Venda em fardo sortido: cada fardo vem com várias cores deste modelo. Conte no WhatsApp quais cores você mais gostou.';
-const MODELOS = Object.entries(CATEGORIAS).flatMap(([id, [, nomes]]) => nomes.map(nome => {
+// em ordem alfabética dentro de cada linha, no site, no catálogo e nos PDFs
+const MODELOS = Object.entries(CATEGORIAS).flatMap(([id, [, nomes]]) => [...nomes].sort((a, b) => a.localeCompare(b, 'pt')).map(nome => {
   const cores = PRODUTOS.filter(p => p.c === id && (p.n === nome || p.n.startsWith(nome + ' ')))
     .map(p => ({ ...p, i: PRODUTOS.indexOf(p), cor: p.n.slice(nome.length).trim() }))
     .sort((a, b) => (b.cor === 'Todas as cores') - (a.cor === 'Todas as cores'));
@@ -157,7 +158,6 @@ const FICHA = {
   'Xale Casal': { gramatura: 'XX g/m²', medidas: 'XX x YY cm', composicao: 'XX% algodão', fardo: 'XX peças' },
   'Rede Tijubana': { peso: '1,876 kg', medidas: '2,80 x 1,65 m', composicao: 'XX% algodão', fardo: 'XX peças' },
   'Rede Jeans Top': { peso: '2,122 kg', medidas: '2,55 x 1,68 m', composicao: 'XX% algodão', fardo: 'XX peças' },
-  'Rede Indiana': { peso: '1,400 kg', medidas: '2,60 x 1,70 m', composicao: 'XX% algodão', fardo: 'XX peças' },
   'Rede Bucho de Boi': { peso: '2,990 kg', medidas: '2,75 x 1,70 m', composicao: 'XX% algodão', fardo: 'XX peças' },
   'Rede Cinzão': { peso: '1,500 kg', medidas: '2,44 x 1,60 m', composicao: 'XX% algodão', fardo: 'XX peças' },
   'Rede Amazonas': { peso: '800 g', medidas: '2,50 x 1,70 m', composicao: 'Nylon', fardo: 'XX peças' },
@@ -194,7 +194,7 @@ const MELHORES = {
 const DETALHES = {
   'Rede Tijubana': [[39, 1], [39, 2], [39, 3]], 'Rede Jeans Top': [[37, 2], [38, 2], [36, 3]], 'Rede Amazonas': [[94, 1], [94, 2], [94, 3]],
   'Rede de Caça': [[108, 1], [108, 2], [108, 3]], 'Rede Pernambucana': [[113, 1], [113, 2], [113, 3]],
-  'Rede Indiana': [[47, 2], [47, 3], [48, 4]], 'Rede Bucho de Boi': [[49, 2], [49, 3], [49, 4]], 'Rede Estrela Guia': [[88, 2], [88, 3], [88, 4]],
+  'Rede Bucho de Boi': [[49, 2], [49, 3], [49, 4]], 'Rede Estrela Guia': [[88, 2], [88, 3], [88, 4]],
   'Rede Jeans Simples': [[91, 2], [91, 3], [91, 4]], 'Rede Sola a Sol Bordada': [[104, 2], [104, 3], [104, 4]],
 };
 MODELOS.forEach(m => {
@@ -203,4 +203,8 @@ MODELOS.forEach(m => {
   m.fotos = nomeadas.length > 1 ? nomeadas.map(c => uma(c, 0)) : (MELHORES[m.nome] || Array.from({ length: Math.min(8, m.cores[0].g) }, (_, n) => n)).map(n => uma(m.cores[0], n));
   if (nomeadas.length > 1 && nomeadas.length < 4) m.fotos.push(...nomeadas.filter(c => c.g > 1).map(c => uma(c, 1)));
   m.fotos.push(...(DETALHES[m.nome] || []).map(([i, n]) => uma(nomeadas.find(c => c.i === i), n)));
+  // t = tira de miniaturas em que a foto está: [arquivo, quantas fotos, posição]
+  m.fotos.forEach((f, j) => { f.t = [m.slug, m.fotos.length, j]; });
+  // Redes com cores: no catálogo interativo cada cor mostra todas as fotos dela; o PDF fica com as escolhidas acima
+  if (m.cat === 'redes' && nomeadas.length > 1) m.galeria = nomeadas.flatMap(c => Array.from({ length: c.g }, (_, n) => ({ ...uma(c, n), t: [`tira-${c.i}`, c.g, n] })));
 });
