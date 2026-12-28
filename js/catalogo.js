@@ -20,8 +20,8 @@
   };
   if (!PDF) MODELOS.forEach(m => { m.fotos = m.galeria || m.fotos; });
   const doCap = c => MODELOS.filter(m => m.cat === c);
-  const lado = (n, j) => `background-size:${n * 100}% 100%;background-position:${n > 1 ? j / (n - 1) * 100 : 0}% 0`;
-  const fundo = f => `data-bg="${arq(`fotos/catalogo/${f.t[0]}.webp`)}" style="${lado(f.t[1], f.t[2])}"`;
+  const lado = (n, j, alto = '100%') => `background-size:${n * 100}% ${alto};background-position:${n > 1 ? j / (n - 1) * 100 : 0}% 50%`; // alto 'auto' corta a foto em vez de achatar
+  const fundo = f => `data-bg="${arq(`fotos/catalogo/${f.t[0]}.webp`)}" style="${lado(f.t[1], f.t[2], 'auto')}"`;
   const curto = m => esc(m.nome.replace(/^(Manta|Rede|Toalha|Pano de prato) /, '').replace(/^d/, 'D'));
   const conta = m => m.n < 2 ? '' : `${m.n} ${m.cat === 'panos' ? 'opções' : 'cores'}`;
   // ---- páginas ----
@@ -44,6 +44,14 @@
 ${porCor ? fotos : ''}<ul class="linhas l${cores.length}">${linhas.join('')}</ul>${porCor ? '' : fotos}<p class="so-pdf acoes"><a href="${wa(`Olá! Vi ${m.nome} no catálogo e quero o preço de atacado.`)}">Pedir no WhatsApp</a><a href="${SITE}/catalogo#${m.slug}">Ver no catálogo interativo</a><span data-pag="${m.slug}"></span></p></div>`;
   }
 
+  // PDF: depois da página da rede, todas as fotos de cada cor, uma cor por fileira
+  function galeria(m) {
+    const grupos = [...new Set(m.galeria.map(f => f.i))].map(i => m.galeria.filter(f => f.i === i)), col = Math.max(...grupos.map(g => g.length));
+    const porPag = CEL || col < 5 ? 3 : 4, n = Math.ceil(grupos.length / porPag);
+    return Array.from({ length: n }, (_, k) => ({ id: `${m.slug}-fotos-${k + 1}`, cat: m.cat, nome: `${m.nome}, fotos`, tipo: 'gal', html: `<h2>${esc(m.nome)}</h2>${grupos.slice(Math.ceil(k * grupos.length / n), Math.ceil((k + 1) * grupos.length / n))
+      .map(g => `<section class="c${col}"><h3>${esc(g[0].cor)}</h3>${g.map(f => `<i data-bg="fotos/catalogo/${f.t[0]}.webp${V}" style="${lado(f.t[1], f.t[2], 'auto')}"></i>`).join('')}</section>`).join('')}` }));
+  }
+
   // capa: as fotos das linhas passam como na tela inicial (.slide e .hero-bars são do styles.css); no PDF fica só a primeira
   const capa1 = img('fotos/catalogo/abre-capa.webp', 'Pilha de mantas Enxuga+ em várias cores');
   const capa = PDF ? capa1 : `<div class="passa">${[capa1, ...['redes', 'panos', 'toalhas'].map(c => img(CAPITULOS[c][0]))].map(f => `<div class="slide">${f}</div>`).join('')}<div class="hero-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>`;
@@ -56,7 +64,7 @@ ${porCor ? fotos : ''}<ul class="linhas l${cores.length}">${linhas.join('')}</ul
   if (PDF) paginas.splice(1, 0, { id: 'sobre', nome: 'Sobre', tipo: 'sob', html: `${img('fotos/hero-2-1600.webp', 'Mantas Enxuga+ empilhadas')}<div class="painel"><h2>Da nossa tecelagem para a sua prateleira</h2><p>A Enxuga+ é a marca da Tecelagem Ezequiel Dantas. Trabalhamos com mantas, redes, panos de prato e toalhas e atendemos o lojista direto da fábrica, com preço de atacado e sem atravessador.</p></div>` });
   for (const [c, [foto, texto]] of Object.entries(CAPITULOS)) {
     paginas.push({ id: c, cat: c, nome: CATEGORIAS[c][0], tipo: 'cap', html: `${img(foto, CATEGORIAS[c][0] + ' Enxuga+')}<div class="painel"><h2>${CATEGORIAS[c][0]}</h2><p>${texto}</p><ul>${doCap(c).map(m => `<li><a href="#${m.slug}"><span>${esc(m.nome)}</span><small>${conta(m)}</small></a></li>`).join('')}</ul></div>` });
-    for (const m of doCap(c)) paginas.push({ id: m.slug, cat: c, nome: m.nome, m, tipo: 'pro', html: produto(m) });
+    for (const m of doCap(c)) paginas.push({ id: m.slug, cat: c, nome: m.nome, m, tipo: 'pro', html: produto(m) }, ...(PDF && m.galeria ? galeria(m) : []));
   }
   paginas.push({ id: 'comprar', nome: 'Seu pedido', tipo: 'fim', html: `${img('fotos/hero-4-1600.webp', 'Manta clara sobre sofá vermelho')}<div class="painel"><h2 id="fimT">Seu pedido</h2><ul id="fimL" class="tela"></ul><p>Mande a lista pelo WhatsApp. A fábrica responde com o preço, o pagamento e o frete para a sua cidade.</p><a class="btn btn-solid" id="fimE" href="${wa('Olá! Vi o catálogo da Enxuga+ e quero fazer um pedido.')}" target="_blank" rel="noopener">Falar no WhatsApp</a><p class="zap">${CONTATOS[0].tel}</p><p class="miudo">Pedido mínimo de R$ 1.000. Sai da fábrica em até 5 dias úteis após o pagamento.<br>Pix, boleto, transferência ou link de pagamento. Segunda a sábado, 7h às 12h e 13h às 18h.<br>Tecelagem Ezequiel Dantas, São Bento, Paraíba. CNPJ 28.314.570/0001-75</p></div>` });
 

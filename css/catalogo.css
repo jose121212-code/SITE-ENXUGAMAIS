@@ -213,6 +213,9 @@
   .t-cap ul { margin-top: 3mm; } .t-cap li a { min-height: 10.5mm; font-size: 4.7mm; } .t-cap ul:has(li:nth-child(10)) a { min-height: 9.6mm; } .t-cap small { font-size: 4mm; }
   .t-sob { grid-template-columns: minmax(0, 1fr) 150mm; } .t-sob > img { order: 2; } .t-sob h2 { font-size: 15mm; }
   .t-ind { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 9mm; padding: 19mm 20mm; } .t-ind h2 { padding: 5mm 0 3mm; font-size: 7.6mm; } .t-ind ul { min-height: 92mm; padding-top: 2.5mm; } .t-ind li a { display: flex; justify-content: space-between; padding: 1mm 0; font-size: 4.2mm; } .t-ind li span { color: var(--muted); }
+  .t-gal { grid-template: none; align-content: start; gap: 4mm; padding: 13mm 17mm; } .t-gal h2 { margin-bottom: 1mm; font-size: 9mm; }
+  .t-gal section { display: grid; grid-template-columns: 30mm repeat(6, minmax(0, 1fr)); gap: 3mm; } .t-gal .c4 { grid-template-columns: 30mm repeat(4, minmax(0, 1fr)); }
+  .t-gal h3 { font-size: 4.2mm; font-weight: 400; line-height: 1.25; color: var(--navy); } .t-gal i { aspect-ratio: 1; background-repeat: no-repeat; } .t-gal .c4 i { aspect-ratio: 5 / 4; }
   .painel .btn { padding: 4mm 8mm; min-height: 0; font-size: 4.6mm; } .painel .zap { font-size: 8mm; font-weight: 300; } .painel .miudo { font-size: 3.7mm; }
 }
 
@@ -230,6 +233,8 @@
   .cel .t-capa .painel { padding: 9mm; } .cel .t-capa .logo { width: 48mm; margin: 0 0 2mm -1.5mm; }
   .cel .t-cap ul { margin-top: 0; } .cel .t-cap li a { min-height: 11.5mm; font-size: 5.4mm; } .cel .t-cap ul:has(li:nth-child(10)) a { min-height: 8.6mm; font-size: 5mm; } .cel .t-cap small { font-size: 4.6mm; }
   .cel .t-ind { grid-template: 113fr 90fr / repeat(2, minmax(0, 1fr)); gap: 6mm; padding: 9mm 8mm; } .cel .t-ind h2 { padding: 3mm 0 1.5mm; font-size: 7mm; font-weight: 400; } .cel .t-ind ul { min-height: 74mm; padding-top: 1.5mm; } .cel .t-ind section:nth-child(n+3) ul { min-height: 51mm; } .cel .t-ind li a { padding: .3mm 0; font-size: 4.2mm; }
+  .cel .t-gal { grid-template: none; gap: 4mm; padding: 8mm; } .cel .t-gal h2 { margin: 0; font-size: 8.5mm; font-weight: 400; }
+  .cel .t-gal section { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2mm; } .cel .t-gal h3 { grid-column: 1 / -1; font-size: 4.8mm; } .cel .t-gal i { aspect-ratio: 4 / 3; }
   .cel .painel .btn { padding: 4.5mm 9mm; font-size: 5.6mm; } .cel .painel .miudo { font-size: 4.3mm; }
 }
 /* redes: as fotos de detalhe em uma fileira só, para a página caber sem rolar */
