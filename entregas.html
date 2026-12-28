@@ -62,7 +62,7 @@
     <div class="wrap">
       <p class="eyebrow">Entregas para todo o Brasil</p>
       <h1>Quem entrega na sua região</h1>
-      <p>Passe o mouse sobre o seu estado, ou toque nele no celular, para ver as transportadoras e excursões que levam o seu pedido até a sua loja.</p>
+      <p>Escolha o seu estado, no mapa ou na lista, e depois a sua cidade. Toque na transportadora para ver o contato.</p>
     </div>
   </section>
   <section class="ent">
@@ -71,7 +71,9 @@
       <aside class="ent-side">
         <label for="uf">Escolha o seu estado</label>
         <select id="uf"><option value="">Selecione…</option></select>
-        <div id="res"><p class="reg">Nenhum estado escolhido ainda.</p></div>
+        <label for="cid" class="lab-cid">Escolha a sua cidade</label>
+        <select id="cid" disabled><option value="">Escolha o estado primeiro</option></select>
+        <div id="res" aria-live="polite"><p class="reg">Nenhum estado escolhido ainda.</p></div>
         <div class="ent-cta"><a data-wa data-msg="Olá! Quero saber qual transportadora entrega na minha cidade." class="btn btn-solid" href="#">Tirar dúvida no WhatsApp</a></div>
         <div class="leg" id="leg"></div>
       </aside>

@@ -41,7 +41,7 @@
 
   document.addEventListener('produto', e => verProduto(e.detail));
   document.addEventListener('click', e => {
-    const a = e.target.closest?.('a[href*="wa.me/"]');
+    const a = e.target.closest?.('a[href*="wa.me/"]:not(.frete)');
     if (a) enviar('generate_lead', 'Contact', { method: 'whatsapp', item: document.documentElement.dataset.produto });
   });
   document.addEventListener('submit', e => {

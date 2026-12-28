@@ -38,8 +38,9 @@ SP:"M559.2,585.2L558.6,586.3L558.3,587.4L557.1,587.8L556.4,588.7L555.6,588.1L554
 TO:"M541.3,287.6L540.9,289L541.9,289.6L543.1,289.3L543.5,290.7L544.8,290.9L545.5,291.9L545.6,293.3L546,294.8L546.8,295.6L548.1,296L549.4,296.2L550,297.4L550.8,298.7L550.2,299.7L549.9,301L548.9,301.9L549.5,303L550.6,303.4L551.8,304L552.4,305.1L552.5,306.6L552.9,308.4L553.4,309.6L554.3,310.4L554.8,311.4L556.5,311.6L558,311.5L558.7,312.2L561,311.6L561.7,312.8L563.1,313.2L564.5,312.8L566.1,313.3L567.1,312.8L567.3,311.4L568,312.3L567.7,313.7L567.2,314.8L565.5,315.3L565.4,316.8L564,317.2L562.8,318.2L561.7,318.7L560.8,319.5L559.7,320.4L558.3,320.5L558.2,322.4L557,323.1L556.5,324.5L556.3,325.9L555.5,326.7L554.4,327.6L553.7,328.5L553.1,329.8L552.6,331.8L550.4,332.9L549.7,333.8L550.1,335.1L551,336.2L551.5,337.3L552.3,338.1L553.5,338.5L554.8,338.7L556.2,339L557.6,339.6L558.9,340.1L560.2,340.4L559.1,341L557.6,340.9L556.5,340.5L556.1,341.9L555.4,342.7L555.3,344.2L554.6,345.1L555.5,345.9L557.2,346L556.3,347L555.1,347.5L554.3,348.4L554.4,349.9L554.2,351.3L554.8,352.5L554.5,353.7L555.2,354.7L556.3,355.6L557,356.7L557.5,358L558.8,357.5L558.1,358.6L556.9,358.9L556.2,360.6L556.3,362.1L556.5,363.5L556.2,365.2L555.9,367L557.6,366.8L559.2,366.2L558.4,366.9L557.2,367.2L555.8,367.6L554.5,367.2L554.7,365.9L554,365L553.4,366.6L551.8,367.4L549.3,367.4L547,367.4L545.6,368L545.1,369.1L543.8,369.4L542.9,370.2L541.8,370.8L540.6,371.2L539.4,371.6L538.3,372.1L537,372.5L536.2,373.2L535,373L533.7,373.4L533.1,372.5L532.2,371.7L530.6,371L529.6,370.1L529,371L528.6,372.2L529.2,373.3L529,375L528.9,376.6L526,374.7L524.8,374.3L523.5,373.8L522.2,373.5L521,373.1L520.1,373.8L518.9,374.2L518.6,372.9L518.9,371.5L517.4,371.4L516.5,372.1L515.4,372.6L514.4,373.2L513.3,373.7L512.6,372.7L512.6,371.2L511.4,371.7L510.9,372.7L510.7,374.2L510.2,373.1L510.4,371.8L510.3,370.2L509.8,369.2L509.1,368.2L507.8,368L507.2,366.9L506.6,365.9L505.7,365.2L505.1,364.4L503.3,365.9L502.5,367.1L501.6,366.2L500.3,365.9L499.9,364.7L498.3,365L497.4,365.7L496.9,366.7L496.4,367.8L495.6,369L494.9,370.1L495.1,371.5L495.2,373.1L492.9,372.5L489.8,370.9L485.7,368.5L483.8,367.5L482.7,367L481.7,366.6L480.5,366.2L479,366.1L477.9,365.6L477,365L476,364.4L476,362.9L476.3,361.6L476.9,360.7L477.3,359.5L477.6,358.3L478.1,357.2L478.8,356.2L477.8,356.7L476.8,357.4L475.8,357.9L475.1,358.9L474.3,359.8L473.8,360.9L473.2,361.9L472.4,362.8L472.3,364.2L471.4,364.9L470.1,364.5L469.5,363.5L469.4,362.1L468.9,360.9L467.9,360.3L468.4,359.2L468.8,358.1L469.3,357.1L469.4,355.5L469,354L469.1,352.4L468.4,351.1L468.7,349.6L468.4,348.2L468.9,347.1L469.2,345.9L468.3,345.2L468,343.9L467.6,342.8L468.4,341.9L468.7,340.5L467.7,339.6L467.3,338.2L467.2,336.7L467.6,335.4L468,334.2L468.8,332.9L468.7,331.2L469.3,330L469.8,328.9L469.6,327.5L470,326L469.6,324.8L470.2,323.7L470.5,322.4L469.9,321.2L470.7,320.2L471.5,319.4L471.7,318.1L472.5,316.1L473.6,315.1L473.9,313.7L474.4,312.4L474.2,310.7L474.9,309.7L475.8,308.9L476.2,307.8L476.7,306.7L477.1,305.4L477.7,304.4L478.1,303.2L478.8,302.2L479.2,301.1L479.9,299.9L480.1,298.5L480.2,296.6L481,295.4L481.1,294L482.1,292.7L483.1,292L483.9,291.2L484.6,290.1L485,289L486.1,287.6L486.8,286.6L488.3,285.1L489.8,284.9L490.6,284.1L492.2,281.8L492.8,280.7L493.8,279.6L494.2,277.8L495,276.4L496.1,275.8L496.7,274.2L497.3,272.6L497.8,271.5L498,270.1L498.5,269.1L498.4,267.5L498.7,266.3L498.7,264.8L498.1,263.5L497.2,262.8L496.1,261.9L495.2,261.1L494.4,259.3L495.6,256.6L496.7,255.3L497.4,254.5L497.9,253.4L498.3,252.3L498.1,250.6L498.1,248.8L497.8,247.6L498.1,246.3L499.6,245.4L501.1,244.3L502.6,243.6L503.7,243.1L505.2,243L506.5,242.7L507.3,241.8L508.7,241.2L508.7,239.4L509.1,238.2L509.7,237.1L510.7,236.3L511.5,235.5L513.1,235L514.2,235.5L513.8,234.1L513.5,232.7L513.6,231.3L515.3,230.7L516.2,230.1L515.4,228.8L515.9,227.5L517,227.1L516.5,225.3L516,223.6L516.6,222.5L518.1,222.4L518.9,221.6L519.4,220.4L518.5,219.5L517.4,219L516,218.5L515.3,217.6L514.8,216.4L513.6,216L512.2,216.5L510.9,216.3L509.4,216.2L508.4,215.6L507,215.3L508,214.4L509.4,214.7L510.6,213.7L511.2,212.1L512.7,211.7L514.7,211.4L515.6,212L517.2,212.5L518.2,213.1L519.8,213.3L521.2,213.2L522.4,212.7L524.3,213.2L524.7,214.4L525.1,215.5L526.6,215.6L528.3,216.2L529.6,217.2L531.8,218.3L532.3,219.3L532.5,220.7L532.1,222.2L532.6,223.4L533.2,224.6L533.4,226.7L533.2,228.2L533.3,229.9L533.7,231.5L534.3,232.6L533.8,234.6L533.6,236L533.7,237.7L532.9,238.8L532.7,240.2L532,241.4L532.1,243.1L531.4,244.6L531.9,245.9L531.4,247.5L530.5,249L529.6,249.8L529.1,250.9L527.1,251.2L528.2,252.8L528.9,253.8L530,253.4L532,253.9L532.3,255.3L530.7,256.1L531.9,256.7L532.4,257.8L533.5,258.5L534,259.4L534.4,261.1L535.4,261.7L536,262.7L537.1,263.2L537.4,264.3L538.3,265.1L539,265.9L539.7,266.8L540.2,267.8L541,268.7L542,269.3L542.9,268.5L543.6,267.6L544.8,267.2L546.2,266.9L547.3,266.4L548.6,266.1L550.1,266L550.9,266.8L552.2,267.6L552.4,268.9L552.2,270.3L551.8,271.6L551.9,273.4L551.1,274.4L549.3,274.4L548.3,274.9L547.5,275.6L546.3,276L545.7,277.4L545,278.3L544.5,279.3L543.9,280.3L544.3,281.7L543.6,282.5L544,283.8L543.7,285.1L542.2,285.6L541.9,286.9Z",
 DF:"M535.8,428.7L533.7,429L531.3,429L529.7,429L525.7,429L523.2,429L521.6,429L518.8,429L516.8,429L516.8,427.5L516.6,426.2L516.3,424.9L517.1,423.9L517.8,423.1L517.2,422.1L517.3,420.8L518,418.9L519.4,418L520.9,418L529.6,418L531.5,418L533.7,418L534.1,419.2L535.2,419.7L535.5,421L535.6,422.3L535.3,423.6L534.7,424.6L534.5,425.9L534.5,427.6L535.2,428.3Z"
 };
-const N=UFS,R=REGIOES,reg=regiao,list=u=>fretistas(u);
-const zap=t=>FRETISTAS[t]?`<br><a href="https://wa.me/${FRETISTAS[t]}" target="_blank" rel="noopener">WhatsApp ${telefone(FRETISTAS[t])}</a>`:"";
+const N=UFS,R=REGIOES,reg=regiao;
+const list=u=>quemEntrega(u).sim.map(o=>o.t.nome+(estadoTodo(o.t,u)?'':' (algumas cidades)'));
+const zap=(n,m)=>`https://wa.me/${n}?text=${encodeURIComponent(m)}`;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const svg=document.getElementById('svg'),tip=document.getElementById('tip'),sel=document.getElementById('uf'),res=document.getElementById('res');
 svg.innerHTML=Object.keys(P).map(u=>`<path id="p-${u}" data-u="${u}" d="${P[u]}" fill="${reg(u).c}"><title>${esc(N[u])}</title></path>`).join('');
@@ -51,14 +52,36 @@ const PEQ=['ES','RJ'];
 svg.setAttribute('viewBox','0 0 840 790');
 svg.insertAdjacentHTML('beforeend',Object.keys(P).map(u=>{const[x,y]=C[u];if(FORA[u]){const[lx,ly]=FORA[u];return `<line x1="${x}" y1="${y}" x2="${lx-14}" y2="${ly}" stroke="#121b59" stroke-width="1"/><circle cx="${x}" cy="${y}" r="2.5" fill="#121b59"/><text class="fora" x="${lx}" y="${ly}">${u}</text>`}return `<text fill="${reg(u).k}" x="${x}" y="${y}"${PEQ.includes(u)?' class="peq"':''}>${u}</text>`}).join(''));
 sel.innerHTML+=Object.keys(N).sort((a,b)=>N[a].localeCompare(N[b])).map(u=>`<option value="${u}">${N[u]} (${u})</option>`).join('');
-document.getElementById('leg').innerHTML=R.map(r=>`<div><i style="background:${r.c}"></i><span><b>${r.n}</b><small>${r.t.join(', ')}${r.obs?'<br>'+r.obs:''}</small></span></div>`).join('');
-const show=u=>{
- document.querySelectorAll('path.on').forEach(p=>p.classList.remove('on'));
+document.getElementById('leg').innerHTML=R.map(r=>`<div><i style="background:${r.c}"></i><span><b>${r.n}</b><small>${esc(TRANSPORTADORAS.filter(t=>r.s.some(u=>estadoTodo(t,u)||locais(t,u).length)).map(t=>t.nome).join(', '))}</small></span></div>`).join('');
+// O lugar escolhido entra na mensagem do botão do WhatsApp; sem estado, volta a mensagem comum
+const cta=document.querySelector('.ent-cta a'),ctaPadrao=cta.href,cidade=document.getElementById('cid');
+// Cada transportadora abre ao clicar e mostra o contato
+const cartao=({t,onde},lugar)=>`<details class="car"><summary><span>${esc(t.nome)}<small>${esc(onde)}</small></span><em>Ver contato</em></summary><div class="car-c">`+(t.tel
+ ?`<p>WhatsApp: <b>${esc(telefone(t.tel))}</b></p><a class="btn btn-solid frete" target="_blank" rel="noopener" href="${esc(zap(t.tel,`Olá! Sou cliente da Enxuga+ e quero receber mercadoria em ${lugar}. Vocês entregam aqui?`))}">Chamar no WhatsApp</a>`
+ :`<p>O contato desta transportadora é passado pela Enxuga+.</p><a class="btn btn-solid" target="_blank" rel="noopener" href="${esc(zap(CONTATOS[0].numero,`Olá! Quero o contato para entrega: ${t.nome}. Entregar em ${lugar}.`))}">Pedir o contato</a>`)+'</div></details>';
+const mostrar=()=>{
+ const u=sel.value,cid=cidade.value,lugar=cid?`${cid} (${u})`:u?`${N[u]} (${u})`:'';
+ cta.href=u?zap(CONTATOS[0].numero,`Olá! Minha loja fica em: ${lugar}. Quero combinar a entrega.${cid?'':' Minha cidade: '}`):ctaPadrao;
  if(!u){res.innerHTML='<p class="reg">Nenhum estado escolhido ainda.</p>';return}
- document.getElementById('p-'+u).classList.add('on');
- const r=reg(u);
- res.innerHTML=`<h2>${esc(N[u])}</h2><p class="reg">${esc(r.n)} · ${list(u).length} opção(ões) de entrega</p>`+list(u).map(t=>`<div class="car">${esc(t)}${zap(t)}</div>`).join('');
+ const {sim,talvez}=quemEntrega(u,cid);
+ res.innerHTML=`<h2>${esc(cid||N[u])}</h2><p class="reg">${esc(cid?N[u]:reg(u).n)} · ${sim.length} ${sim.length===1?'opção':'opções'} de entrega. Toque para ver o contato.</p>`+sim.map(o=>cartao(o,lugar)).join('')
+  +(talvez.length?`<h3 class="talvez">${cid?'Passam em outras cidades do estado':'Também passam pelo estado'}</h3><p class="reg">Confirme com elas se atendem a sua cidade.</p>`+talvez.map(o=>cartao(o,lugar)).join(''):'');
 };
+let cidades;
+const show=async u=>{
+ document.querySelectorAll('path.on').forEach(p=>p.classList.remove('on'));
+ cidade.disabled=true;
+ cidade.replaceChildren(new Option(u?'Carregando...':'Escolha o estado primeiro',''));
+ mostrar();
+ if(!u)return;
+ document.getElementById('p-'+u).classList.add('on');
+ let lista=[];
+ try{lista=(await(cidades||=fetch('js/cidades.json',{signal:AbortSignal.timeout(10000)}).then(r=>{if(!r.ok)throw r.status;return r.json()})))[u]}catch{cidades=null}
+ if(sel.value!==u)return; // o estado mudou enquanto a lista carregava
+ cidade.replaceChildren(new Option(lista.length?'Todas as cidades':'Lista de cidades indisponível agora',''),...lista.map(c=>new Option(c,c)));
+ cidade.disabled=!lista.length;
+};
+cidade.addEventListener('change',mostrar);
 const tipAt=(u,x,y)=>{const b=svg.parentNode.getBoundingClientRect();tip.innerHTML=`<b>${esc(N[u])}</b><ul>${list(u).map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`;tip.style.left=Math.min(Math.max(x-b.left,140),b.width-140)+'px';tip.style.top=(y-b.top)+'px';tip.classList.add('show')};
 svg.addEventListener('pointermove',e=>{const u=e.target.dataset?.u;if(u&&e.pointerType==='mouse'){tipAt(u,e.clientX,e.clientY)}else if(!u)tip.classList.remove('show')});
 svg.addEventListener('pointerleave',()=>tip.classList.remove('show'));

@@ -1,46 +1,73 @@
 // Quem faz o frete em cada estado e cidade. Usado no mapa de entregas e no pedido (carrinho).
 
-// WhatsApp de cada fretista: DDI + DDD + número, só dígitos. Vazio: o pedido vai só com o nome e pede o contato.
-const FRETISTAS = {
-  'Michel': '',
-  'João Batista': '',
-  'Paulo Junqueira': '',
-  'Galego Rico': '',
-  'Flavim Robson': '',
-  'Bianor': '',
-  'Excursão Brejo': '',
-  'Transportadora Jurandir': '',
-  'Transportadora Gordo': '',
-  'Transportadora Chico Maroca': '',
-  'Transportadora Marcio': '',
-};
-
-// Cidades com fretista próprio (vale antes da lista do estado). Exemplo:
-// PB: { 'Campina Grande': ['Excursão Brejo'], 'Patos': ['Transportadora Marcio'] },
-const FRETE_CIDADES = {
-};
+// tel: WhatsApp com DDI + DDD + número, só dígitos. Vazio: o site oferece pedir o contato à Enxuga+.
+// inteiro: estados atendidos por completo.
+// cidades: estados em que só atende estas cidades (nomes iguais aos de cidades.json). "Cidade:Local" mostra o povoado ou distrito.
+// confirmar: a rota passa pelo estado, mas falta saber em quais cidades.
+const TRANSPORTADORAS = [
+  { nome: 'Albertinho de Brejo', tel: '557499885590', inteiro: 'CE PE BA DF GO MS' },
+  { nome: 'Excursão Brejo', tel: '', inteiro: 'MA PI CE RN PB PE AL SE BA' },
+  { nome: 'Prensa do Bé', tel: '558399658750', inteiro: 'BA MG RJ SP CE PI RS PA' },
+  { nome: 'João Batista', tel: '558399929930', inteiro: 'MA PA' },
+  { nome: 'Transportadora Gordo', tel: '558396692116', inteiro: 'ES', cidades: {
+    BA: ['Euclides da Cunha', 'Tucano', 'Araci', 'Serrinha', 'Feira de Santana', 'Cruz das Almas', 'Santo Antônio de Jesus', 'Gandu', 'Ubaitaba', 'Itabuna', 'Eunápolis', 'Itamaraju', 'Santo Estêvão', 'Milagres', 'Ilhéus', 'Vitória da Conquista'],
+    MG: ['Divisa Alegre', 'Teófilo Otoni', 'Governador Valadares', 'Caratinga', 'Manhuaçu:Realeza', 'Muriaé', 'Leopoldina', 'Além Paraíba'],
+    RJ: ['Rio de Janeiro', 'Campos dos Goytacazes', 'Casimiro de Abreu', 'Rio Bonito', 'Itaboraí', 'Magé', 'Volta Redonda', 'Resende', 'Cabo Frio'],
+    SP: ['São Paulo'] } },
+  { nome: 'Transportadora Marcio', tel: '557991922045', cidades: {
+    RN: ['Caicó', 'Jardim de Piranhas'],
+    PB: ['São Bento', 'Patos', 'Teixeira'],
+    PE: ['São José do Egito', 'Sertânia', 'Arcoverde', 'Garanhuns', 'Buíque', 'Águas Belas'],
+    AL: ['Ouro Branco', 'Santana do Ipanema', "Olho d'Água das Flores", 'Pão de Açúcar'],
+    SE: ['Porto da Folha:Niterói', 'Monte Alegre de Sergipe', 'Nossa Senhora da Glória', 'Ribeirópolis', 'Itabaiana', 'Aracaju'] } },
+  // Rota São Bento-PB a Belém-PA. De Teresina a Belém: municípios cortados pela estrada. Antes de Teresina há mais de um caminho: a confirmar.
+  { nome: 'Paulo Junqueira', tel: '558399651784', confirmar: 'CE', cidades: {
+    PB: ['São Bento'],
+    PI: ['Teresina'],
+    MA: ['Timon', 'Caxias', 'Codó', 'Peritoró', 'Alto Alegre do Maranhão', 'Bacabal', 'Bom Lugar', "Olho d'Água das Cunhãs", 'Pio XII', 'Satubinha', 'Bela Vista do Maranhão', 'Santa Inês', 'Pindaré-Mirim', 'Bom Jardim', 'Governador Newton Bello', 'Zé Doca', 'Araguanã', 'Nova Olinda do Maranhão', 'Santa Luzia do Paruá', 'Presidente Médici', 'Maranhãozinho', 'Governador Nunes Freire', 'Maracaçumé', 'Junco do Maranhão', 'Boa Vista do Gurupi'],
+    PA: ['Cachoeira do Piriá', 'Viseu', 'Santa Luzia do Pará', 'Bragança', 'Capanema', 'Peixe-Boi', 'Nova Timboteua', 'Santa Maria do Pará', 'Igarapé-Açu', 'São Francisco do Pará', 'Castanhal', 'Santa Izabel do Pará', 'Benevides', 'Marituba', 'Ananindeua', 'Belém'] } },
+  { nome: 'Transportadora Jurandir', tel: '', inteiro: 'RR AP MT MS GO DF' },
+  { nome: 'Robson', tel: '559591255588', cidades: { RR: ['Boa Vista'] } },
+  { nome: 'Transportadora Chico Maroca', tel: '', inteiro: 'PR SC RS' },
+  { nome: 'Michel', tel: '', inteiro: 'AC AM RO PA TO' },
+  { nome: 'Galego Rico', tel: '', inteiro: 'AC AM RO PA TO' },
+  { nome: 'Flavim', tel: '', inteiro: 'AC AM RO PA TO' },
+  { nome: 'Bianor', tel: '', inteiro: 'AC AM RO PA TO' },
+];
 
 const UFS = {AC:'Acre',AL:'Alagoas',AM:'Amazonas',AP:'Amapá',BA:'Bahia',CE:'Ceará',DF:'Distrito Federal',ES:'Espírito Santo',GO:'Goiás',MA:'Maranhão',MG:'Minas Gerais',MS:'Mato Grosso do Sul',MT:'Mato Grosso',PA:'Pará',PB:'Paraíba',PE:'Pernambuco',PI:'Piauí',PR:'Paraná',RJ:'Rio de Janeiro',RN:'Rio Grande do Norte',RO:'Rondônia',RR:'Roraima',RS:'Rio Grande do Sul',SC:'Santa Catarina',SE:'Sergipe',SP:'São Paulo',TO:'Tocantins'};
-// n = região, c e k = cores no mapa, s = estados, t = quem entrega
+// n = região, c e k = cores no mapa, s = estados
 const REGIOES = [
- {n:'Norte',c:'#121b59',k:'#fff',s:['AC','AM','RR','RO','PA','AP','TO'],t:['Michel','João Batista','Paulo Junqueira','Galego Rico','Flavim Robson','Bianor'],obs:'Roraima e Amapá: só Transportadora Jurandir'},
- {n:'Nordeste',c:'#e9018b',k:'#fff',s:['MA','PI','CE','RN','PB','PE','AL','SE','BA'],t:['Excursão Brejo'],obs:'Sergipe e Alagoas: também Transportadora Marcio'},
- {n:'Centro-Oeste',c:'#f49ac8',k:'#121b59',s:['MT','MS','GO','DF'],t:['Transportadora Jurandir']},
- {n:'Sudeste',c:'#5b6bc0',k:'#fff',s:['MG','ES','RJ','SP'],t:['Transportadora Gordo']},
- {n:'Sul',c:'#d8c9b0',k:'#121b59',s:['PR','SC','RS'],t:['Transportadora Chico Maroca']}
+ {n:'Norte',c:'#121b59',k:'#fff',s:['AC','AM','RR','RO','PA','AP','TO']},
+ {n:'Nordeste',c:'#e9018b',k:'#fff',s:['MA','PI','CE','RN','PB','PE','AL','SE','BA']},
+ {n:'Centro-Oeste',c:'#f49ac8',k:'#121b59',s:['MT','MS','GO','DF']},
+ {n:'Sudeste',c:'#5b6bc0',k:'#fff',s:['MG','ES','RJ','SP']},
+ {n:'Sul',c:'#d8c9b0',k:'#121b59',s:['PR','SC','RS']}
 ];
-// Estados que fogem da lista da região
-const FRETE_ESTADOS = {AP:['Transportadora Jurandir'],RR:['Transportadora Jurandir'],SE:['Excursão Brejo','Transportadora Marcio'],AL:['Excursão Brejo','Transportadora Marcio']};
 
 const semAcento = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 const regiao = uf => REGIOES.find(r => r.s.includes(uf));
-// Nomes de quem entrega: os da cidade, se ela estiver cadastrada; senão, os do estado
-function fretistas(uf, cidade = '') {
-  if (!UFS[uf]) return [];
-  const propria = Object.entries(FRETE_CIDADES[uf] || {}).find(([c]) => semAcento(c) === semAcento(cidade));
-  return propria ? propria[1] : FRETE_ESTADOS[uf] || regiao(uf).t;
+const estadoTodo = (t, uf) => (t.inteiro || '').split(' ').includes(uf);
+const locais = (t, uf) => (t.cidades?.[uf] || []).map(c => c.split(':'));
+const passa = (t, uf) => locais(t, uf).length > 0 || (t.confirmar || '').split(' ').includes(uf);
+// Para a cidade (ou o estado todo, sem cidade): quem atende (sim) e quem só passa em outras cidades do estado (talvez)
+function quemEntrega(uf, cidade = '') {
+  const sim = [], talvez = [];
+  for (const t of TRANSPORTADORAS) {
+    if (estadoTodo(t, uf)) { sim.push({ t, onde: 'Entrega no estado inteiro' }); continue; }
+    if (!passa(t, uf)) continue;
+    const ls = locais(t, uf), nomes = ls.map(([c, l]) => l ? `${l} (${c})` : c).join(', ');
+    const achou = cidade && ls.find(([c]) => semAcento(c) === semAcento(cidade));
+    if (achou) sim.push({ t, onde: achou[1] ? `Atende ${achou[1]}, em ${achou[0]}` : `Atende ${achou[0]}` });
+    else if (!cidade && ls.length) sim.push({ t, onde: `Só em: ${nomes}` });
+    else talvez.push({ t, onde: ls.length ? `Passa em: ${nomes}` : 'A rota passa pelo estado. Confirme se atende a sua cidade' });
+  }
+  return { sim, talvez };
 }
+// Para o pedido: nomes de quem atende a cidade; sem cidade escolhida, só quem atende o estado inteiro
+const fretistas = (uf, cidade = '') => quemEntrega(uf, cidade).sim.filter(o => cidade || estadoTodo(o.t, uf)).map(o => o.t.nome);
+const FRETISTAS = Object.fromEntries(TRANSPORTADORAS.map(t => [t.nome, t.tel]));
 // '5583999739293' vira '(83) 99973-9293'
 const telefone = n => n.replace(/^55(\d\d)(\d{4,5})(\d{4})$/, '($1) $2-$3');
-console.assert([...REGIOES.map(r => r.t), ...Object.values(FRETE_ESTADOS), ...Object.values(FRETE_CIDADES).flatMap(c => Object.values(c))].flat().every(n => n in FRETISTAS), 'fretista sem cadastro em FRETISTAS');
-console.assert(Object.values(FRETISTAS).every(n => /^(55\d{10,11})?$/.test(n)), 'número de fretista inválido');
+console.assert(TRANSPORTADORAS.every(t => /^(55\d{10,11})?$/.test(t.tel)), 'número de fretista inválido');
+console.assert(Object.keys(UFS).every(u => fretistas(u).length), 'estado sem ninguém que atenda por inteiro');

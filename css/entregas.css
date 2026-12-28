@@ -23,7 +23,20 @@
 #res{margin-top:24px}
 #res h2{font-weight:300;font-size:2rem;color:var(--navy);margin:0 0 2px;line-height:1.1}
 #res .reg{color:var(--muted);margin:0 0 16px;font-size:.9rem}
-.car{padding:13px 16px;background:var(--cream);border-left:3px solid var(--pink);margin-bottom:8px;font-weight:500;color:var(--navy)}
+.car{background:var(--cream);border-left:3px solid var(--pink);margin-bottom:8px;color:var(--navy)}
+.car summary{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:13px 16px;min-height:48px;cursor:pointer;list-style:none;font-weight:500}
+.car summary::-webkit-details-marker{display:none}
+.car summary:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
+.car small{display:block;font-weight:400;font-size:.85rem;line-height:1.45;color:var(--muted)}
+.car em{flex:none;font-style:normal;font-size:.85rem;text-decoration:underline}
+.car[open] em{visibility:hidden}
+.car-c{padding:0 16px 16px}
+.car-c p{margin:0 0 12px;color:var(--ink)}
+.car-c b{font-weight:500;white-space:nowrap}
+.car-c .btn{display:block;text-align:center}
+.ent-side .lab-cid{margin-top:20px}
+.ent-side select:disabled{opacity:.6}
+#res .talvez{font-weight:500;font-size:1.05rem;color:var(--navy);margin:24px 0 2px}
 .leg{margin-top:28px;border-top:1px solid var(--sand);padding-top:20px;display:grid;gap:14px;font-size:.9rem}
 .leg div{display:flex;gap:12px;align-items:flex-start}
 .leg i{width:18px;height:18px;flex:none;margin-top:3px}
