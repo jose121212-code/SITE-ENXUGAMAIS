@@ -56,7 +56,7 @@ document.getElementById('leg').innerHTML=R.map(r=>`<div><i style="background:${r
 // O lugar escolhido entra na mensagem do botão do WhatsApp; sem estado, volta a mensagem comum
 const cta=document.querySelector('.ent-cta a'),ctaPadrao=cta.href,cidade=document.getElementById('cid');
 // Cada transportadora abre ao clicar e mostra o contato
-const cartao=({t,onde},lugar)=>`<details class="car"><summary><span>${esc(t.nome)}<small>${esc(onde)}</small></span><em>Ver contato</em></summary><div class="car-c">`+(t.tel
+const cartao=({t,onde},lugar)=>`<details class="car" name="car"><summary><span>${esc(t.nome)}<small>${esc(onde)}</small></span><em>Ver contato</em></summary><div class="car-c">`+(t.tel
  ?`<p>WhatsApp: <b>${esc(telefone(t.tel))}</b></p><a class="btn btn-solid frete" target="_blank" rel="noopener" href="${esc(zap(t.tel,`Olá! Sou cliente da Enxuga+ e quero receber mercadoria em ${lugar}. Vocês entregam aqui?`))}">Chamar no WhatsApp</a>`
  :`<p>O contato desta transportadora é passado pela Enxuga+.</p><a class="btn btn-solid" target="_blank" rel="noopener" href="${esc(zap(CONTATOS[0].numero,`Olá! Quero o contato para entrega: ${t.nome}. Entregar em ${lugar}.`))}">Pedir o contato</a>`)+'</div></details>';
 const mostrar=()=>{
