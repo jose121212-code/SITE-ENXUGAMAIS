@@ -28,12 +28,15 @@
 .car summary::-webkit-details-marker{display:none}
 .car summary:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
 .car small{display:block;font-weight:400;font-size:.85rem;line-height:1.45;color:var(--muted)}
-.car em{flex:none;font-style:normal;font-size:.85rem;text-decoration:underline}
-.car[open] em{visibility:hidden}
-.car-c{padding:0 16px 16px}
+.car em{transition:opacity .2s;flex:none;font-style:normal;font-size:.85rem;text-decoration:underline}
+.car[open] em{opacity:0}
+/* abre e fecha deslizando; navegador antigo abre direto */
+.car::details-content{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .3s ease,opacity .3s ease,content-visibility .3s allow-discrete}
+.car[open]::details-content{grid-template-rows:1fr;opacity:1}
+.car-c{padding:0 16px;min-height:0;overflow:hidden}
 .car-c p{margin:0 0 12px;color:var(--ink)}
 .car-c b{font-weight:500;white-space:nowrap}
-.car-c .btn{display:block;text-align:center}
+.car-c .btn{display:block;text-align:center;margin-bottom:16px}
 .ent-side .lab-cid{margin-top:20px}
 .ent-side select:disabled{opacity:.6}
 #res .talvez{font-weight:500;font-size:1.05rem;color:var(--navy);margin:24px 0 2px}
@@ -45,3 +48,4 @@
 .ent-cta{margin-top:24px}
 .ent-cta .btn{width:100%;text-align:center}
 @media(prefers-reduced-motion:reduce){.ent-map path,#tip{transition:none}}
+@media(prefers-reduced-motion:reduce){.car::details-content{transition:none}}
