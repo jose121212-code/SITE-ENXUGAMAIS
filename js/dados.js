@@ -62,12 +62,12 @@ const PRODUTOS = [
   {"n": "Rede Tijubana Marrom com verde", "c": "redes", "s": "tijubana", "k": "rede-tijubana-marrom-com-verde", "g": 6},
   {"n": "Rede Tijubana Vermelha", "c": "redes", "s": "tijubana", "k": "rede-tijubana-vermelha", "g": 5},
   {"n": "Rede Indiana Amarelo", "c": "redes", "s": "indiana", "k": "rede-indiana-amarelo", "g": 3},
-  {"n": "Rede Indiana Marrom", "c": "redes", "s": "indiana", "k": "rede-indiana-marrom", "g": 9},
-  {"n": "Rede Indiana Rosa", "c": "redes", "s": "indiana", "k": "rede-indiana-rosa", "g": 10},
+  {"n": "Rede Indiana Marrom", "c": "redes", "s": "indiana", "k": "rede-indiana-marrom", "g": 4},
+  {"n": "Rede Indiana Rosa", "c": "redes", "s": "indiana", "k": "rede-indiana-rosa", "g": 5},
   {"n": "Rede Bucho de Boi Branca com chocolate", "c": "redes", "s": "bucho", "k": "rede-bucho-de-boi-branca-com-chocolate", "g": 6},
   {"n": "Rede Bucho de Boi Listrada", "c": "redes", "s": "bucho", "k": "rede-bucho-de-boi-listrada", "g": 6},
   {"n": "Rede Bucho de Boi Marrom", "c": "redes", "s": "bucho", "k": "rede-bucho-de-boi-marrom", "g": 6},
-  {"n": "Rede Cinzão", "c": "redes", "s": "cinzao", "k": "rede-cinzao", "g": 10},
+  {"n": "Rede Cinzão", "c": "redes", "s": "cinzao", "k": "rede-cinzao", "g": 6},
   {"n": "Pano de prato 45x75 Colorido", "c": "panos", "s": "tamanhos", "k": "pano-de-prato-45x75-colorido", "g": 2},
   {"n": "Pano de prato 45x75 Estampado", "c": "panos", "s": "tamanhos", "k": "pano-de-prato-45x75-estampado", "g": 2},
   {"n": "Pano de prato 45x75 Liso", "c": "panos", "s": "tamanhos", "k": "pano-de-prato-45x75-liso", "g": 2},
@@ -188,10 +188,19 @@ console.assert(MODELOS.every(m => m.ficha), 'modelo sem ficha técnica');
 const MELHORES = {
   'Toalha Elegance': [6, 9, 13, 19, 17, 20, 21, 28], 'Toalha Lírios': [3, 0, 1, 2, 4, 5, 6, 7], 'Toalha Paixão': [9, 3, 5, 2, 6, 7, 12, 0], 'Toalha Julietti': [6, 0, 1, 2, 3, 4, 5, 7],
   'Toalha Amor': [10, 0, 1, 2, 4, 6, 7, 9], 'Toalha Folha': [10, 0, 1, 2, 3, 4, 7, 8], 'Toalha Manhattan': [5, 0, 1, 2, 3, 4, 6], 'Pano de prato 70x90': [3, 0, 1, 2],
+  'Rede Flor do Caribe': [0, 1, 2, 3, 5, 6],
+};
+// Redes com cores: a foto grande é a rede aberta; depois meio plano, punho com pano, amarração e tecido, nesta ordem. [produto, foto da galeria]
+const DETALHES = {
+  'Rede Tijubana': [[39, 1], [39, 2], [39, 3]], 'Rede Jeans Top': [[37, 2], [38, 2], [36, 3]], 'Rede Amazonas': [[94, 1], [94, 2], [94, 3]],
+  'Rede de Caça': [[108, 1], [108, 2], [108, 3]], 'Rede Pernambucana': [[113, 1], [113, 2], [113, 3]],
+  'Rede Indiana': [[47, 2], [47, 3], [48, 4]], 'Rede Bucho de Boi': [[49, 2], [49, 3], [49, 4]], 'Rede Estrela Guia': [[88, 2], [88, 3], [88, 4]],
+  'Rede Jeans Simples': [[91, 2], [91, 3], [91, 4]], 'Rede Sola a Sol Bordada': [[104, 2], [104, 3], [104, 4]],
 };
 MODELOS.forEach(m => {
   const nomeadas = m.cores.filter(c => c.cor);
   const uma = (c, n) => ({ i: c.i, n, cor: c.cor, foto: `fotos/catalogo/${c.i}-${n}.webp` });
   m.fotos = nomeadas.length > 1 ? nomeadas.map(c => uma(c, 0)) : (MELHORES[m.nome] || Array.from({ length: Math.min(8, m.cores[0].g) }, (_, n) => n)).map(n => uma(m.cores[0], n));
   if (nomeadas.length > 1 && nomeadas.length < 4) m.fotos.push(...nomeadas.filter(c => c.g > 1).map(c => uma(c, 1)));
+  m.fotos.push(...(DETALHES[m.nome] || []).map(([i, n]) => uma(nomeadas.find(c => c.i === i), n)));
 });

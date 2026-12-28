@@ -57,6 +57,7 @@
 .linhas b { display: block; font-weight: 500; color: var(--navy); }
 .linhas small { font-size: .88rem; font-weight: 400; color: var(--muted); }
 .fotos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.esq img { object-position: 0 50%; } /* foto de rede deitada: o corte guarda o punho, que fica à esquerda */
 .fotos .ver { padding: 0; min-height: 0; } .fotos .ver i { width: 100%; }
 .l3 + .fotos { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 
@@ -194,11 +195,12 @@
   .ficha { justify-content: flex-start; gap: 0; padding: 19mm 17mm 12mm; overflow: hidden; }
   .ficha h2 { font-size: 11.8mm; } .ficha header { margin-bottom: 10mm; } .ficha header p { margin: 2.5mm 0 0; font-size: 4.4mm; }
   .linhas, .linhas:is(.l2, .l3, .l4, .l5) { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6mm 5mm; margin-top: 0; border: 0; }
-  .linhas:is(.l2, .l3, .l6) { grid-template-columns: repeat(3, minmax(0, 1fr)); } .linhas.l4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .linhas.l0 { display: none; }
+  .linhas:is(.l2, .l3, .l6) { grid-template-columns: repeat(3, minmax(0, 1fr)); } .linhas.l4:not(:has(+ .fotos)) { grid-template-columns: repeat(2, minmax(0, 1fr)); } .linhas.l0 { display: none; }
   .linhas:is(.l10, .l13) { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5mm 4mm; }
   .linhas li { display: block; border: 0; } .linhas .ver { display: block; width: 100%; min-height: 0; padding: 0; font-size: 3.7mm; } .linhas:is(.l10, .l13) .ver { font-size: 3.3mm; }
   .ver i { width: 100%; margin-bottom: 2mm; } .ver.sim i { outline: 0; } .ver.sim span { font-weight: 400; }
   .fotos, .l3 + .fotos { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5mm; margin-top: 6mm; }
+  .l3 + .fotos .ver i { aspect-ratio: 5 / 4; }
   .l0 + .fotos { gap: 4mm; margin-top: 0; } .l0 + .fotos:has(> :last-child:is(:nth-child(2), :nth-child(4))) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .acoes { display: flex; gap: 8mm; margin: auto 0 0; padding-top: 4mm; border-top: .25mm solid var(--linha); font-size: 3.7mm; color: var(--navy); } .acoes span { margin-left: auto; }
 
@@ -228,3 +230,6 @@
   .cel .t-ind { grid-template: 113fr 90fr / repeat(2, minmax(0, 1fr)); gap: 6mm; padding: 9mm 8mm; } .cel .t-ind h2 { padding: 3mm 0 1.5mm; font-size: 7mm; font-weight: 400; } .cel .t-ind ul { min-height: 74mm; padding-top: 1.5mm; } .cel .t-ind section:nth-child(n+3) ul { min-height: 51mm; } .cel .t-ind li a { padding: .3mm 0; font-size: 4.2mm; }
   .cel .painel .btn { padding: 4.5mm 9mm; font-size: 5.6mm; } .cel .painel .miudo { font-size: 4.3mm; }
 }
+/* redes: as fotos de detalhe em uma fileira só, para a página caber sem rolar */
+@media screen and (min-width: 900px) { .linhas.l3 + .fotos, .linhas.l5 + .fotos { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+@media screen and (min-width: 900px) and (max-height: 760px) { .linhas.l5 li { --alto: 46px; } .linhas:not(.l0) + .fotos { grid-template-columns: repeat(6, minmax(0, 1fr)); } }

@@ -4,7 +4,7 @@
   const modo = new URLSearchParams(location.search).get('pdf'), PDF = modo !== null, CEL = modo === 'cel';
   document.documentElement.classList.toggle('cel', CEL);
   const SITE = 'https://enxugamais.com';
-  const V = '?v=4'; // mudar quando as fotos forem refeitas, para o navegador do cliente não mostrar as antigas
+  const V = '?v=5'; // mudar quando as fotos forem refeitas, para o navegador do cliente não mostrar as antigas
   // no celular entram as cópias leves das fotos (ferramentas/fotos_celular.py)
   const leve = CEL || (!PDF && innerWidth < 900);
   const arq = src => (leve ? src.replace('fotos/catalogo/', 'fotos/catalogo/m/').replace('-1600', '-800') : src) + V;
@@ -30,14 +30,14 @@
     const cores = m.cores.length > 1 ? m.fotos.filter(f => f.n === 0 && f.cor !== 'Todas as cores') : [], folha = m.cat !== 'panos' ? '-retalhos' : '';
     const linha = (cor, nome, j, bg, extra = '') => `<li${extra}><button type="button" class="ver" data-foto="${j}"><i data-bg="${arq(`fotos/catalogo/${m.slug}${bg[0]}.webp`)}" style="${lado(bg[1], bg[2])}"></i><span>${nome}</span></button>${mais(m, cor)}</li>`;
     const outras = m.fotos.filter(f => !cores.includes(f) && f.cor !== 'Todas as cores');
-    const capa = cores.length && outras.length ? m.fotos.indexOf(outras[0]) : 0; // com poucas cores, abre na foto do produto inteiro
+    const capa = m.cat !== 'redes' && cores.length && outras.length ? m.fotos.indexOf(outras[0]) : 0; // com poucas cores, abre na foto do produto inteiro; a rede já começa aberta
     const linhas = [
       ...(m.fardo ? [linha(Pedido.SORTIDO, '<b>Cores sortidas</b><small>Fardo com várias cores</small>', capa, ['', m.fotos.length, capa], ' class="toda"')] : []),
       ...cores.map((f, j) => linha(f.cor, esc(f.cor), m.fotos.indexOf(f), folha ? [folha, cores.length, j] : ['', m.fotos.length, m.fotos.indexOf(f)])),
       ...(cores.length ? [] : [`<li class="toda sem"><span><b>Quantidade</b></span>${mais(m, m.cores[0].cor)}</li>`]),
     ];
     const fotos = outras.length > 1 ? `<div class="fotos">${outras.map(f => `<button type="button" class="ver" data-foto="${m.fotos.indexOf(f)}" aria-label="Ver foto ${m.fotos.indexOf(f) + 1}"><i data-bg="${arq(`fotos/catalogo/${m.slug}.webp`)}" style="${lado(m.fotos.length, m.fotos.indexOf(f))}"></i></button>`).join('')}</div>` : '';
-    return `<div class="foto" data-zoom>${img(m.fotos[capa].foto, m.nome)}</div><div class="ficha"><header><h2>${esc(m.nome)}</h2><p>${[conta(m) || CATEGORIAS[m.cat][0], m.medida].filter(Boolean).join(' · ')}</p></header>
+    return `<div class="foto${m.cat === 'redes' ? ' esq' : ''}" data-zoom>${img(m.fotos[capa].foto, m.nome)}</div><div class="ficha"><header><h2>${esc(m.nome)}</h2><p>${[conta(m) || CATEGORIAS[m.cat][0], m.medida].filter(Boolean).join(' · ')}</p></header>
 <ul class="linhas l${cores.length}">${linhas.join('')}</ul>${fotos}<p class="so-pdf acoes"><a href="${wa(`Olá! Vi ${m.nome} no catálogo e quero o preço de atacado.`)}">Pedir no WhatsApp</a><a href="${SITE}/catalogo#${m.slug}">Ver no catálogo interativo</a><span data-pag="${m.slug}"></span></p></div>`;
   }
 
