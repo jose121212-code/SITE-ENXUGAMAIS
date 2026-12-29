@@ -64,7 +64,7 @@ const mostrar=()=>{
  cta.href=u?zap(CONTATOS[0].numero,`Olá! Minha loja fica em: ${lugar}. Quero combinar a entrega.${cid?'':' Minha cidade: '}`):ctaPadrao;
  if(!u){res.innerHTML='<p class="reg">Nenhum estado escolhido ainda.</p>';return}
  const {sim,talvez}=quemEntrega(u,cid);
- res.innerHTML=`<h2>${esc(cid||N[u])}</h2><p class="reg">${esc(cid?N[u]:reg(u).n)} · ${sim.length} ${sim.length===1?'opção':'opções'} de entrega. Toque para ver o contato.</p>`+sim.map(o=>cartao(o,lugar)).join('')
+ res.innerHTML=`<h2>${esc(cid||N[u])}</h2><p class="reg">${esc(cid?N[u]:reg(u).n)} · ${sim.length?`${sim.length} ${sim.length===1?'opção':'opções'} de entrega. Toque para ver o contato.`:'Nenhuma transportadora confirmada nesta cidade ainda.'}</p>`+sim.map(o=>cartao(o,lugar)).join('')
   +(talvez.length?`<h3 class="talvez">${cid?'Passam em outras cidades do estado':'Também passam pelo estado'}</h3><p class="reg">Confirme com elas se atendem a sua cidade.</p>`+talvez.map(o=>cartao(o,lugar)).join(''):'');
 };
 let cidades;

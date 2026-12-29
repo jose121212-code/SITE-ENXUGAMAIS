@@ -28,11 +28,22 @@ const TRANSPORTADORAS = [
     PA: ['Cachoeira do Piriá', 'Viseu', 'Santa Luzia do Pará', 'Bragança', 'Capanema', 'Peixe-Boi', 'Nova Timboteua', 'Santa Maria do Pará', 'Igarapé-Açu', 'São Francisco do Pará', 'Castanhal', 'Santa Izabel do Pará', 'Benevides', 'Marituba', 'Ananindeua', 'Belém'] } },
   { nome: 'Transportadora Jurandir', tel: '', inteiro: 'RR AP MT MS GO DF' },
   { nome: 'Robson', tel: '559591255588', cidades: { RR: ['Boa Vista'] } },
-  { nome: 'Transportadora Chico Maroca', tel: '', inteiro: 'PR SC RS' },
+  { nome: 'Transportadora Chico Maroca', tel: '558396639999', confirmar: 'RS', cidades: {
+    BA: ['Feira de Santana', 'Vitória da Conquista'],
+    MG: ['Montes Claros', 'Belo Horizonte', 'Contagem', 'Betim', 'Careaçu', 'São Sebastião da Bela Vista', 'Pouso Alegre', 'Estiva', 'Cambuí', 'Camanducaia', 'Itapeva', 'Extrema'],
+    PR: ['Curitiba'],
+    // municípios da BR-101, de norte a sul
+    SC: ['Garuva', 'Joinville', 'Araquari', 'Barra Velha', 'Balneário Piçarras', 'Penha', 'Navegantes', 'Itajaí', 'Balneário Camboriú', 'Camboriú', 'Itapema', 'Porto Belo', 'Tijucas', 'Governador Celso Ramos', 'Biguaçu', 'São José', 'Palhoça', 'Paulo Lopes', 'Garopaba', 'Imbituba', 'Laguna', 'Pescaria Brava', 'Capivari de Baixo', 'Tubarão', 'Jaguaruna', 'Sangão', 'Içara', 'Criciúma', 'Maracajá', 'Araranguá', 'Sombrio', 'Santa Rosa do Sul', 'São João do Sul', 'Passo de Torres'] } },
   { nome: 'Michel', tel: '', inteiro: 'AC AM RO PA TO' },
   { nome: 'Galego Rico', tel: '', inteiro: 'AC AM RO PA TO' },
-  { nome: 'Flavim', tel: '', inteiro: 'AC AM RO PA TO' },
-  { nome: 'Bianor', tel: '', inteiro: 'AC AM RO PA TO' },
+  { nome: 'Flavim', tel: '558382074777', confirmar: 'AC RO TO', cidades: {
+    MA: ['São João dos Patos', 'Pastos Bons', 'São Domingos do Azeitão', 'São Raimundo das Mangabeiras', 'Balsas', 'Riachão', 'Carolina', 'Estreito', 'Porto Franco', 'Imperatriz'],
+    PA: ['Marabá', 'Novo Repartimento', 'Novo Repartimento:Maracajá', 'Pacajá', 'Anapu', 'Altamira', 'Brasil Novo', 'Medicilândia', 'Uruará', 'Santarém'],
+    AM: ['Manaus'],
+    AP: ['Macapá'] } },
+  { nome: 'Bianor Transportadora', tel: '558396117777', confirmar: 'AC AM RO TO', cidades: {
+    MA: ['Barão de Grajaú', 'São João dos Patos', 'Balsas', 'Carolina', 'Estreito', 'Imperatriz'],
+    PA: ['Marabá', 'Novo Repartimento', 'Pacajá', 'Anapu', 'Altamira', 'Uruará', 'Santarém'] } },
 ];
 
 const UFS = {AC:'Acre',AL:'Alagoas',AM:'Amazonas',AP:'Amapá',BA:'Bahia',CE:'Ceará',DF:'Distrito Federal',ES:'Espírito Santo',GO:'Goiás',MA:'Maranhão',MG:'Minas Gerais',MS:'Mato Grosso do Sul',MT:'Mato Grosso',PA:'Pará',PB:'Paraíba',PE:'Pernambuco',PI:'Piauí',PR:'Paraná',RJ:'Rio de Janeiro',RN:'Rio Grande do Norte',RO:'Rondônia',RR:'Roraima',RS:'Rio Grande do Sul',SC:'Santa Catarina',SE:'Sergipe',SP:'São Paulo',TO:'Tocantins'};
@@ -70,4 +81,4 @@ const FRETISTAS = Object.fromEntries(TRANSPORTADORAS.map(t => [t.nome, t.tel]));
 // '5583999739293' vira '(83) 99973-9293'
 const telefone = n => n.replace(/^55(\d\d)(\d{4,5})(\d{4})$/, '($1) $2-$3');
 console.assert(TRANSPORTADORAS.every(t => /^(55\d{10,11})?$/.test(t.tel)), 'número de fretista inválido');
-console.assert(Object.keys(UFS).every(u => fretistas(u).length), 'estado sem ninguém que atenda por inteiro');
+console.assert(Object.keys(UFS).every(u => quemEntrega(u).sim.length), 'estado sem nenhuma transportadora');
