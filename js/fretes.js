@@ -78,7 +78,8 @@ function quemEntrega(uf, cidade = '') {
 // Para o pedido: nomes de quem atende a cidade; sem cidade escolhida, só quem atende o estado inteiro
 const fretistas = (uf, cidade = '') => quemEntrega(uf, cidade).sim.filter(o => cidade || estadoTodo(o.t, uf)).map(o => o.t.nome);
 const FRETISTAS = Object.fromEntries(TRANSPORTADORAS.map(t => [t.nome, t.tel]));
-// '5583999739293' vira '(83) 99973-9293'
-const telefone = n => n.replace(/^55(\d\d)(\d{4,5})(\d{4})$/, '($1) $2-$3');
+// '5583999739293' vira '(83) 99973-9293'; celular cadastrado sem o nono dígito ganha o 9 na tela e na ligação (o WhatsApp usa o número como foi cadastrado)
+const comNove = n => n.replace(/^(55\d\d)(?=[6-9]\d{7}$)/, (_, ddd) => ddd + '9');
+const telefone = n => comNove(n).replace(/^55(\d\d)(\d{4,5})(\d{4})$/, '($1) $2-$3');
 console.assert(TRANSPORTADORAS.every(t => /^(55\d{10,11})?$/.test(t.tel)), 'número de fretista inválido');
 console.assert(Object.keys(UFS).every(u => quemEntrega(u).sim.length), 'estado sem nenhuma transportadora');

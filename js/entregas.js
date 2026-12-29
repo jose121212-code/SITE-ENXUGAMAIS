@@ -55,17 +55,36 @@ sel.innerHTML+=Object.keys(N).sort((a,b)=>N[a].localeCompare(N[b])).map(u=>`<opt
 document.getElementById('leg').innerHTML=R.map(r=>`<div><i style="background:${r.c}"></i><span><b>${r.n}</b><small>${esc(TRANSPORTADORAS.filter(t=>r.s.some(u=>estadoTodo(t,u)||locais(t,u).length)).map(t=>t.nome).join(', '))}</small></span></div>`).join('');
 // O lugar escolhido entra na mensagem do botão do WhatsApp; sem estado, volta a mensagem comum
 const cta=document.querySelector('.ent-cta a'),ctaPadrao=cta.href,cidade=document.getElementById('cid');
-// Cada transportadora abre ao clicar e mostra o contato
-const cartao=({t,onde},lugar)=>`<details class="car" name="car"><summary><span>${esc(t.nome)}<small>${esc(onde)}</small></span><em>Ver contato</em></summary><div class="car-c">`+(t.tel
- ?`<p>WhatsApp: <b>${esc(telefone(t.tel))}</b></p><a class="btn btn-solid frete" target="_blank" rel="noopener" href="${esc(zap(t.tel,`Olá! Sou cliente da Enxuga+ e quero receber mercadoria em ${lugar}. Vocês entregam aqui?`))}">Chamar no WhatsApp</a>`
- :`<p>O contato desta transportadora é passado pela Enxuga+.</p><a class="btn btn-solid" target="_blank" rel="noopener" href="${esc(zap(CONTATOS[0].numero,`Olá! Quero o contato para entrega: ${t.nome}. Entregar em ${lugar}.`))}">Pedir o contato</a>`)+'</div></details>';
+// Cada transportadora é uma linha; ao tocar, o contato abre em uma janela
+const cartao=({t,onde})=>`<button type="button" class="car" data-t="${TRANSPORTADORAS.indexOf(t)}" aria-haspopup="dialog"><span>${esc(t.nome)}<small>${esc(onde)}</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>`;
+const IC={
+ zap:'<path d="M3.5 20.5 4.8 16A8.7 8.7 0 1 1 8 19.2Z"/><path d="M8.900 7.800c-.9.800-.800 2.300.7 4.300s3.200 3.200 4.600 2.900c.8-.2 1.300-.8 1.400-1.500l-1.900-1-.9.900c-1.200-.5-2-1.300-2.500-2.400l.9-.9-.8-2c-.6-.1-1.100-.1-1.500-.3Z"/>',
+ fone:'<path d="M5 3.500h3.500l1.700 4.300-2.200 1.700a12 12 0 0 0 6.500 6.500l1.700-2.200 4.300 1.700V19a2 2 0 0 1-2.200 2A17.500 17.500 0 0 1 3 5.700a2 2 0 0 1 2-2.200Z"/>',
+ copiar:'<path d="M9 9h11.500v11.500H9Z"/><path d="M15 9V3.500H3.500V15H9"/>'};
+const icone=n=>`<svg viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
+const jan=document.createElement('dialog');jan.className='cont';jan.setAttribute('aria-labelledby','contNome');document.body.append(jan);
+const abrir=(t,lugar)=>{
+ const n=telefone(t.tel);
+ jan.innerHTML=`<button type="button" class="cont-x" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button><p>Entrega para ${esc(lugar)}</p><h2 id="contNome">${esc(t.nome)}</h2>`+(t.tel
+  ?`<p class="cont-n">${esc(n)}</p><div class="cont-a"><a class="frete zap" target="_blank" rel="noopener" href="${esc(zap(t.tel,`Olá! Sou cliente da Enxuga+ e quero receber mercadoria em ${lugar}. Vocês entregam aqui?`))}">${icone('zap')}WhatsApp</a><a href="tel:+${comNove(t.tel)}">${icone('fone')}Ligar</a><button type="button" data-copiar="${esc(n)}">${icone('copiar')}<span aria-live="polite">Copiar</span></button></div>`
+  :`<p class="cont-s">O contato desta transportadora é passado pela Enxuga+.</p><div class="cont-a"><a class="zap" target="_blank" rel="noopener" href="${esc(zap(CONTATOS[0].numero,`Olá! Quero o contato para entrega: ${t.nome}. Entregar em ${lugar}.`))}">${icone('zap')}Pedir o contato</a></div>`);
+ jan.showModal();
+};
+res.addEventListener('click',e=>{const b=e.target.closest('.car');if(b)abrir(TRANSPORTADORAS[b.dataset.t],cidade.value?`${cidade.value} (${sel.value})`:`${N[sel.value]} (${sel.value})`)});
+jan.addEventListener('click',async e=>{
+ if(e.target===jan||e.target.closest('.cont-x'))return jan.close(); // o fundo também fecha
+ const b=e.target.closest('[data-copiar]');if(!b)return;
+ const r=b.querySelector('span');
+ try{await navigator.clipboard.writeText(b.dataset.copiar);r.textContent='Copiado'}catch{r.textContent='Não copiou'}
+ setTimeout(()=>{r.textContent='Copiar'},2000);
+});
 const mostrar=()=>{
  const u=sel.value,cid=cidade.value,lugar=cid?`${cid} (${u})`:u?`${N[u]} (${u})`:'';
  cta.href=u?zap(CONTATOS[0].numero,`Olá! Minha loja fica em: ${lugar}. Quero combinar a entrega.${cid?'':' Minha cidade: '}`):ctaPadrao;
  if(!u){res.innerHTML='<p class="reg">Nenhum estado escolhido ainda.</p>';return}
  const {sim,talvez}=quemEntrega(u,cid);
- res.innerHTML=`<h2>${esc(cid||N[u])}</h2><p class="reg">${esc(cid?N[u]:reg(u).n)} · ${sim.length?`${sim.length} ${sim.length===1?'opção':'opções'} de entrega. Toque para ver o contato.`:'Nenhuma transportadora confirmada nesta cidade ainda.'}</p>`+sim.map(o=>cartao(o,lugar)).join('')
-  +(talvez.length?`<h3 class="talvez">${cid?'Passam em outras cidades do estado':'Também passam pelo estado'}</h3><p class="reg">Confirme com elas se atendem a sua cidade.</p>`+talvez.map(o=>cartao(o,lugar)).join(''):'');
+ res.innerHTML=`<h2>${esc(cid||N[u])}</h2><p class="reg">${esc(cid?N[u]:reg(u).n)} · ${sim.length?`${sim.length} ${sim.length===1?'opção':'opções'} de entrega. Toque para ver o contato.`:'Nenhuma transportadora confirmada nesta cidade ainda.'}</p>`+sim.map(o=>cartao(o)).join('')
+  +(talvez.length?`<h3 class="talvez">${cid?'Passam em outras cidades do estado':'Também passam pelo estado'}</h3><p class="reg">Confirme com elas se atendem a sua cidade.</p>`+talvez.map(o=>cartao(o)).join(''):'');
 };
 let cidades;
 const show=async u=>{
