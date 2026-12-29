@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transportadoras e rotas pelas BRs | Enxuga+</title>
+<meta name="description" content="Veja no mapa por quais BRs e cidades passam as transportadoras e excursões que levam mantas, redes, panos de prato e toalhas da Enxuga+ para a sua loja.">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet"></noscript>
+<link rel="canonical" href="https://enxugamais.com/transportadoras">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Enxuga+">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="Transportadoras e rotas pelas BRs | Enxuga+">
+<meta property="og:description" content="Veja no mapa por quais BRs e cidades passam as transportadoras e excursões que levam mantas, redes, panos de prato e toalhas da Enxuga+ para a sua loja.">
+<meta property="og:url" content="https://enxugamais.com/transportadoras">
+<meta property="og:image" content="https://enxugamais.com/fotos/compartilhar.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/carrinho.css">
+<link rel="stylesheet" href="css/entregas.css">
+<link rel="stylesheet" href="css/transportadoras.css">
+</head>
+<body>
+
+<div class="topbar">
+  <div class="wrap">
+    <span>Mantas, redes, panos de prato e toalhas direto da tecelagem · Atacado para lojistas</span>
+    <a data-wa href="#">Fale no WhatsApp</a>
+  </div>
+</div>
+
+<header class="header">
+  <div class="wrap">
+    <a class='brand' href="index.html"><img src="assets/logo.webp" alt="Enxuga+ Ezequiel Dantas" width="900" height="296"></a>
+    <input type="checkbox" id="menu" class="menu-toggle" aria-label="Abrir menu">
+    <label for="menu" class="menu-btn" aria-hidden="true"><span></span></label>
+    <nav class="nav">
+      <a href="index.html#inicio">Início</a>
+      <a href="index.html#sobre">Sobre nós</a>
+      <div class="nav-drop">
+        <a href="index.html#produtos">Linha de produtos</a>
+        <div class="drop">
+          <a href="index.html#mantas">Mantas</a>
+          <a href="index.html#redes">Redes</a>
+          <a href="index.html#panos">Panos de prato</a>
+          <a href="index.html#toalhas">Toalhas</a>
+        </div>
+      </div>
+      <a href="catalogo.html">Catálogo</a>
+      <a href="entregas.html">Entregas</a>
+      <a aria-current='page' class='active' href="transportadoras.html">Transportadoras</a>
+      <a href="index.html#contato">Contato</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="ent-hero">
+    <div class="wrap">
+      <p class="eyebrow">Rotas pelas BRs do Brasil</p>
+      <h1>Transportadoras</h1>
+      <p>Escolha a transportadora e acompanhe no mapa as estradas e as cidades por onde ela passa.</p>
+    </div>
+  </section>
+  <section class="ent tr">
+    <div class="wrap">
+      <div class="ent-map tr-map">
+        <svg id="svg" viewBox="0 0 840 790" role="group" aria-label="Mapa do Brasil com a rota da transportadora"></svg>
+        <div class="tr-barra">
+        <p id="agora" aria-hidden="true">Escolha uma transportadora para ver a rota</p>
+          <button type="button" id="pausa" hidden></button>
+          <button type="button" data-z="1.6" aria-label="Aproximar o mapa"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+          <button type="button" data-z=".625" aria-label="Afastar o mapa"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+          <button type="button" id="tudo" aria-label="Ver a rota inteira"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+        </div>
+      </div>
+      <aside class="ent-side">
+        <label for="tr">Escolha a transportadora</label>
+        <select id="tr"><option value="">Todas as transportadoras</option></select>
+        <div id="det" aria-live="polite"></div>
+      </aside>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap cols">
+    <div>
+      <img src="assets/logo.webp" alt="Enxuga+" class="footer-logo" width="900" height="296">
+      <p>Mantas, redes, panos de prato e toalhas direto da tecelagem para lojistas de todo o Brasil.</p>
+    </div>
+    <div>
+      <h3>Produtos</h3>
+      <a href="mantas.html">Mantas</a>
+      <a href="redes.html">Redes</a>
+      <a href="panos-de-prato.html">Panos de prato</a>
+      <a href="toalhas.html">Toalhas</a>
+    </div>
+    <div>
+      <h3>Contato</h3>
+      <a data-wa href="#">WhatsApp (83) 99973-9293</a>
+      <a href="https://www.instagram.com/enxuga_/" target="_blank" rel="noopener">Instagram</a>
+      <a href="entregas.html">Entregas</a>
+      <a href="transportadoras.html">Transportadoras</a>
+      <a href="catalogo.html">Catálogo interativo</a>
+      <a href="index.html#catalogo">Baixar catálogo em PDF</a>
+      <span>Segunda a sábado, 7h às 12h e 13h às 18h</span>
+    </div>
+  </div>
+  <p class="copy">© <span id="ano"></span> Enxuga+ · Tecelagem Ezequiel Dantas · CNPJ 28.314.570/0001-75 · <a href="privacidade.html">Privacidade e cookies</a></p>
+</footer>
+
+<a data-wa class="wa-float" href="#" aria-label="Falar no WhatsApp">
+  <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><path fill="currentColor" d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3Zm0 23.6c-2 0-4-.6-5.7-1.6l-.4-.2-3.9 1 1-3.8-.3-.4A10.6 10.6 0 1 1 16 26.6Zm5.8-7.9c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7 0a8.7 8.7 0 0 1-4.3-3.8c-.3-.6.3-.5.9-1.6.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4s-1.1 1.1-1.1 2.7 1.2 3.1 1.3 3.3c.2.2 2.3 3.5 5.5 4.9 2 .9 2.8.9 3.9.8.6-.1 1.9-.8 2.2-1.5s.3-1.4.2-1.5c-.1-.1-.3-.2-.6-.3Z"/></svg>
+</a>
+
+<script src="js/medicao.js" defer></script>
+<script src="js/dados.js" defer></script>
+<script src="js/fretes.js" defer></script>
+<script src="js/mapa.js" defer></script>
+<script src="js/carrinho.js" defer></script>
+<script src="js/rotas.js" defer></script>
+<script src="js/transportadoras.js" defer></script>
+</body></html>
