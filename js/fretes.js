@@ -67,11 +67,11 @@ function quemEntrega(uf, cidade = '') {
   for (const t of TRANSPORTADORAS) {
     if (estadoTodo(t, uf)) { sim.push({ t, onde: 'Entrega no estado inteiro' }); continue; }
     if (!passa(t, uf)) continue;
-    const ls = locais(t, uf), nomes = ls.map(([c, l]) => l ? `${l} (${c})` : c).join(', ');
+    const ls = locais(t, uf), n = new Set(ls.map(([c]) => c)).size; // na tela vai só a quantidade; a cidade certa aparece ao ser escolhida
     const achou = cidade && ls.find(([c]) => semAcento(c) === semAcento(cidade));
     if (achou) sim.push({ t, onde: achou[1] ? `Atende ${achou[1]}, em ${achou[0]}` : `Atende ${achou[0]}` });
-    else if (!cidade && ls.length) sim.push({ t, onde: `Só em: ${nomes}` });
-    else talvez.push({ t, onde: ls.length ? `Passa em: ${nomes}` : 'A rota passa pelo estado. Confirme se atende a sua cidade' });
+    else if (!cidade && ls.length) sim.push({ t, onde: n > 1 ? `Entrega em ${n} cidades do estado` : `Entrega em ${ls[0][0]}` });
+    else talvez.push({ t, onde: n ? n > 1 ? `Entrega em outras ${n} cidades do estado` : `Entrega em ${ls[0][0]}` : 'A rota passa pelo estado. Confirme se atende a sua cidade' });
   }
   return { sim, talvez };
 }
