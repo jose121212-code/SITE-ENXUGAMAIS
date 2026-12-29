@@ -13,7 +13,7 @@
 .tr-map .cid{cursor:pointer}.tr-map .cid circle{fill:#fff;stroke:var(--navy);stroke-width:2;pointer-events:all}.tr-map .cid .alvo{fill:transparent;stroke:none}.tr-map .cid.sai circle:not(.alvo){fill:var(--navy)}.tr-map .cid.on circle:not(.alvo){fill:var(--pink);stroke:var(--pink)}
 .tr-map .cid text,.tr-map .placa text{text-anchor:start;dominant-baseline:central;font:500 13px var(--font);fill:var(--navy);stroke:#fff;stroke-width:3.5px;paint-order:stroke;stroke-linejoin:round}
 .tr-map .placa{pointer-events:none}.tr-map .placa rect{fill:var(--navy);stroke:#fff;stroke-width:1.5}.tr-map .placa text{fill:#fff;stroke:none;text-anchor:middle;font-size:11.5px}
-.tr-map .cam circle{fill:#fff;stroke:var(--navy);stroke-width:2}.tr-map .cam path{fill:var(--navy);stroke:none}.tr-map .cam .vidro{fill:#fff}
+
 .tr-barra{display:flex;align-items:center;border-top:1px solid var(--sand);color:var(--navy)}.tr-barra p{flex:1;min-height:52px;display:flex;flex-wrap:wrap;align-items:center;gap:0 .3em;min-width:0;margin:0;padding:6px 16px;line-height:1.3}.tr-barra b{font-weight:600;white-space:nowrap}
 .tr-barra button{flex:none;display:grid;place-items:center;width:48px;height:52px;border:0;border-left:1px solid var(--sand);background:none;color:inherit;cursor:pointer}.tr-barra button:hover{background:var(--cream)}.tr-barra button:focus-visible{outline:2px solid var(--pink);outline-offset:-2px}.tr-barra svg{width:22px;height:22px}.tr-barra path{stroke:currentColor;stroke-width:1.6;cursor:inherit}
 .tr [hidden]{display:none!important}
@@ -25,7 +25,7 @@
 .tr-ufs button{display:flex;justify-content:space-between;gap:12px;width:100%;min-height:48px;align-items:center;padding:8px 0;border:0;border-bottom:1px solid var(--sand);background:none;color:var(--navy);font:500 1rem var(--font);text-align:left;cursor:pointer}.tr-ufs button span{font-weight:400;font-size:.95rem;color:var(--muted)}.tr-ufs button[aria-pressed=true]{color:var(--pink)}
 .tr .nota{margin:18px 0 0;font-size:.92rem;line-height:1.5;color:var(--muted)}
 /* caminhão em destaque, com a BR em cima, e cidades que acendem */
-.tr-map .cam{pointer-events:none}.tr-map .cam circle{stroke:var(--pink);stroke-width:2.5}.tr-map .cam .vira circle{stroke:var(--navy);stroke-width:2}.tr-map .cam .pula{transform:scale(1.25)}
+.tr-map .cam{pointer-events:none}
 .tr-map .cam .onda{fill:var(--pink);stroke:none;opacity:.25}.tr-map .cam-br rect,.tr-map .cam .cam-br path{fill:var(--pink)}.tr-map .cam-br text{fill:#fff;text-anchor:middle;dominant-baseline:central;font:600 14px var(--font)}
 .tr-map .cid .brilho{fill:none!important;stroke:none}.tr-map .cid.passou circle:not(.alvo){fill:var(--pink);stroke:var(--pink)}.tr-map .cid.passou text{fill:var(--pink);font-weight:600}
 .tr-map #svg.segue .cid text{font-size:14.5px}
@@ -33,5 +33,6 @@
 .tr-map .tr-seguir svg{width:22px;height:22px}.tr-map .tr-seguir path,.tr-map .tr-seguir circle{stroke:currentColor;stroke-width:1.6;fill:none;cursor:inherit}
 .tr-map .tr-barra p{flex-direction:column;flex-wrap:nowrap;justify-content:center;align-items:flex-start;gap:0;overflow:hidden}.tr-barra p small,.tr-barra p b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tr-barra small{font-size:.9rem;color:var(--muted)}
 @media(prefers-reduced-motion:no-preference){
-.tr-map .cam .onda{animation:trOnda 1.6s ease-out infinite}.tr-map .cam .pula{animation:trPula .45s ease-in-out infinite alternate}.tr-map .cid.passou .brilho{stroke:var(--pink)!important;animation:trBrilho .9s ease-out both}
-@keyframes trOnda{from{transform:scale(1);opacity:.4}to{transform:scale(2.1);opacity:0}}@keyframes trPula{from{transform:scale(1.25)}to{transform:scale(1.25) translateY(-1.3px)}}@keyframes trBrilho{from{transform:scale(1);opacity:1}to{transform:scale(6);opacity:0}}}
+.tr-map .cam .onda{animation:trOnda 1.6s ease-out infinite}.tr-map .cid.passou .brilho{stroke:var(--pink)!important;animation:trBrilho .9s ease-out both}
+@keyframes trOnda{from{transform:scale(1);opacity:.4}to{transform:scale(1.7);opacity:0}}@keyframes trBrilho{from{transform:scale(1);opacity:1}to{transform:scale(6);opacity:0}}}
+.tr-map .segue line,.tr-map .segue text.fora{display:none}
