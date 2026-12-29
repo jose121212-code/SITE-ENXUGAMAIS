@@ -5,12 +5,12 @@
 }
 // Página Transportadoras: a rota de cada uma pelas BRs (js/rotas.js), com o caminhão andando.
 {
-  const $ = id => document.getElementById(id), svg = $('svg'), sel = $('tr'), det = $('det'), agora = $('agora'), pausa = $('pausa');
+  const $ = id => document.getElementById(id), svg = $('svg'), sel = $('tr'), det = $('det'), agora = $('agora'), pausa = $('pausa'), busca = $('cid'), sug = $('sug');
   const parado = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const BRASIL = [0, 0, 840, 790], cor = u => regiao(u);
   let vb = [...BRASIL], casa = BRASIL, atual = null, anda = !parado, quadro = 0, zoomId = 0;
   let segue = false, vista = 0, pronto = false; // o mapa acompanha o caminhão; vista = ms parado mostrando a rota toda
-  let trechos = [], marcas = [], feitos = null, caminhao = null;
+  let trechos = [], marcas = [], feitos = null, caminhao = null, acabou = false, repetir = null;
 
   svg.innerHTML = Object.entries(MAPA).map(([u, d]) => `<path data-u="${u}" d="${d}" fill="${cor(u).c}"><title>${esc(UFS[u])}</title></path>`).join('')
     + Object.keys(MAPA).map(u => { const [x, y] = CENTROS[u], f = FORA[u];
@@ -22,13 +22,41 @@
   // ---- lado: lista ou detalhes ----
   const plural = (n, a, b) => `${n} ${n === 1 ? a : b}`;
   const estados = t => Object.keys(ROTAS[t.nome].c);
-  const lista = () => `<div class="tr-lista">${TRANSPORTADORAS.map(t => `<div class="car"><button type="button" data-t="${apelido(t)}"><span>${esc(t.nome)}<small>${plural(estados(t).length, 'estado', 'estados')}: ${estados(t).join(', ')}</small></span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button></div>`).join('')}</div>`;
-  function detalhes(t, lugar) {
+  const SETA = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>';
+  const itens = l => `<div class="tr-lista">${l.map(({ t, onde }) => `<div class="car"><button type="button" data-t="${apelido(t)}"><span>${esc(t.nome)}<small>${esc(onde)}</small></span>${SETA}</button></div>`).join('')}</div>`;
+  const lista = () => `<h2>${TRANSPORTADORAS.length} transportadoras</h2><p class="reg">Escolha uma para ver a rota e o contato.</p>${itens(TRANSPORTADORAS.map(t => ({ t, onde: `${plural(estados(t).length, 'estado', 'estados')}: ${estados(t).join(', ')}` })))}`;
+  let lugar = { uf: '', cidade: '' }; // onde fica a loja do cliente
+  const nomeLugar = () => lugar.cidade ? `${lugar.cidade} (${lugar.uf})` : lugar.uf ? `${UFS[lugar.uf]} (${lugar.uf})` : '';
+  function opcoes() {
+    const { sim, talvez } = quemEntrega(lugar.uf, lugar.cidade), onde = lugar.cidade || UFS[lugar.uf];
+    return `<h2>${esc(onde)}</h2><p class="reg">${sim.length ? `${plural(sim.length, 'opção', 'opções')} de entrega. Escolha uma para ver a rota e o contato.` : 'Nenhuma transportadora confirmada aqui ainda.'}</p>${itens(sim)}`
+      + (talvez.length ? `<h3>${lugar.cidade ? 'Passam em outras cidades do estado' : 'Também passam pelo estado'}</h3><p class="reg">Confirme com elas se atendem a sua cidade.</p>${itens(talvez)}` : '')
+      + (sim.length ? '' : `<a class="btn btn-line tr-ajuda" target="_blank" rel="noopener" href="${esc(zap(CONTATOS[0].numero, `Olá! Minha loja fica em ${nomeLugar()}. Quem pode entregar aqui?`))}">Perguntar à Enxuga+</a>`);
+  }
+  // o que ela faz no lugar escolhido, para o cliente ter certeza antes de chamar
+  const atende = t => { const q = lugar.uf ? quemEntrega(lugar.uf, lugar.cidade) : { sim: [], talvez: [] }, o = q.sim.find(o => o.t === t), d = q.talvez.find(o => o.t === t); return o ? o.onde : d && lugar.cidade ? `Confirme se atende ${lugar.cidade}` : ''; };
+  function detalhes(t) {
     const r = ROTAS[t.nome], conf = (t.confirmar || '').split(' ').filter(Boolean);
-    return `<h2>${esc(t.nome)}</h2>${contatoDe(t, lugar || 'minha cidade')}
+    return `<button type="button" class="tr-volta" data-volta><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg><span></span></button>
+<h2>${esc(t.nome)}</h2><p class="reg" id="atende"></p><div id="contato"></div>
+<button type="button" class="btn btn-solid tr-pedido" data-pedir>Montar meu pedido</button>
+<h3>Onde entrega</h3><p class="reg">Toque no estado e o caminhão vai até lá.</p><div class="tr-ufs">${estados(t).map(u => { const todo = estadoTodo(t, u), l = r.c[u];
+      return `<button type="button" data-uf="${u}" aria-pressed="false">${esc(UFS[u])}<span>${todo ? 'Estado inteiro' : l.length > 1 ? `${l.length} cidades` : esc(l[0][0])}</span></button>${!todo && l.length > 1 ? `<div class="tr-cids" data-de="${u}" hidden>${l.map(([c]) => `<button type="button" data-cid="${esc(c)}" data-em="${u}" aria-pressed="false">${esc(c)}</button>`).join('')}</div>` : ''}`; }).join('')}</div>
 <h3>BRs da rota</h3><div class="tr-brs">${r.br.map(b => `<button type="button" data-br="${b}" aria-pressed="false">BR-${b}</button>`).join('')}</div>
-<h3>Onde entrega</h3><p class="reg">Toque em um estado e o caminhão vai até lá.</p><div class="tr-ufs">${estados(t).map(u => `<button type="button" data-uf="${u}" aria-pressed="false">${esc(UFS[u])}<span>${estadoTodo(t, u) ? 'Estado inteiro' : plural(r.c[u].length, 'cidade', 'cidades')}</span></button>`).join('')}</div>
-<p class="nota">${conf.length ? `Confirme antes para: ${conf.map(u => esc(UFS[u])).join(', ')}. ` : ''}Trajeto aproximado, saindo de São Bento (PB) pelas principais rodovias. A transportadora pode mudar o caminho.</p>`;
+<p class="nota">${conf.length ? `Confirme antes para: ${conf.map(u => esc(UFS[u])).join(', ')}. ` : ''}Quem avisa o dia da saída e da chegada é a transportadora. Combine direto com ela.</p>`;
+  }
+  // contato, cidades abertas e endereço da página acompanham o lugar escolhido
+  function mostrarLugar() {
+    const q = new URLSearchParams({ ...(atual && { t: apelido(atual) }), ...(lugar.uf && { uf: lugar.uf }), ...(lugar.cidade && { cidade: lugar.cidade }) }).toString();
+    history.replaceState(null, '', location.pathname + (q ? `?${q}` : ''));
+    if (document.activeElement !== busca || !busca.value) busca.value = nomeLugar();
+    if (!atual) return;
+    det.querySelector('[data-volta] span').textContent = lugar.uf ? `Outras opções para ${lugar.cidade || UFS[lugar.uf]}` : 'Todas as transportadoras';
+    $('contato').innerHTML = contatoDe(atual, nomeLugar() || 'minha cidade');
+    $('atende').textContent = atende(atual); $('atende').hidden = !atende(atual);
+    marca('data-uf', lugar.uf);
+    det.querySelectorAll('.tr-cids').forEach(d => { d.hidden = d.dataset.de !== lugar.uf; });
+    det.querySelectorAll('[data-cid]').forEach(b => b.setAttribute('aria-pressed', b.dataset.em === lugar.uf && semAcento(b.dataset.cid) === semAcento(lugar.cidade)));
   }
 
   // ---- mapa ----
@@ -81,15 +109,16 @@
   }
   const pontos = s => s.split(' ').map(p => p.split(',').map(Number));
   const el = (html) => { camada.insertAdjacentHTML('beforeend', html); return camada.lastElementChild; };
+  const poe = (nome, uf, x, y, peso, cls = '') => { const m = { tipo: 'cid', uf, x, y, peso }; m.el = el(`<g class="cid ${cls}" data-c="${esc(nome)}"><circle class="alvo" r="11"/><circle class="brilho" r="4"/><circle r="4"/><text x="9">${esc(nome)}</text></g>`); marcas.push(m); };
   function desenhar(t) {
     camada.innerHTML = ''; marcas = []; trechos = []; cancelAnimationFrame(quadro); quadro = 0;
-    svg.classList.toggle('rota', !!t);
+    svg.classList.toggle('rota', !!t); svg.classList.remove('lugar');
     const r = t && ROTAS[t.nome], vai = t ? estados(t) : [];
     svg.querySelectorAll('[data-u]').forEach(p => p.classList.toggle('vai', vai.includes(p.dataset.u)));
     svg.querySelectorAll('[data-s]').forEach(p => p.classList.toggle('vai', vai.includes(p.dataset.s)));
     svg.querySelectorAll('.foco').forEach(p => p.classList.remove('foco'));
     pausa.hidden = !t;
-    if (!t) { agora.textContent = 'Escolha uma transportadora para ver a rota'; return; }
+    if (!t) { $('seguir').hidden = true; agora.textContent = 'Toque no seu estado para ver quem entrega'; return; }
     const d = s => 'M' + s.replaceAll(' ', 'L');
     // o fundo branco de todos os trechos vem antes das linhas, para um não cortar o outro
     r.r.forEach(tr => tr.forEach(([b, s]) => { if (b[0] !== 'rio') el(`<path class="capa" d="${d(s)}"/>`); }));
@@ -101,7 +130,6 @@
       const m = { tipo: 'br', pontos: q.map((p, i) => [p, Math.abs(i - meio)]).sort((a, z) => a[1] - z[1]).map(x => x[0]), x: q[0][0], y: q[0][1] };
       m.el = el(`<g class="placa"><rect x="-26" y="-9.500" width="52" height="19" rx="3"/><text>BR-${b}</text></g>`); marcas.push(m);
     });
-    const poe = (nome, uf, x, y, peso, cls = '') => { const m = { tipo: 'cid', uf, x, y, peso }; m.el = el(`<g class="cid ${cls}" data-c="${esc(nome)}"><circle class="alvo" r="11"/><circle class="brilho" r="4"/><circle r="4"/><text x="9">${esc(nome)}</text></g>`); marcas.push(m); };
     poe('São Bento', 'PB', 732.7, 237.8, 9, 'sai');
     Object.entries(r.c).forEach(([u, l]) => l.forEach(([c, x, y], i) => { if (c !== 'São Bento') poe(c, u, x, y, estadoTodo(t, u) ? 5 : i === l.length - 1 ? 6 : i ? 2 : 4); }));
     const cam = { x: 732.7, y: 237.8, tipo: 'cam' }; cam.el = el('<g class="cam"><ellipse class="onda" rx="46" ry="34"/><g transform="scale(1.45)"><g class="corpo"></g></g><g class="cam-br"><rect x="-34" y="-88" width="68" height="23" rx="3"/><path d="M-5-66h10l-5 6z"/><text y="-76.500"></text></g></g>'); marcas.push(cam);
@@ -131,20 +159,22 @@
     return o;
   }
   // caminho de São Bento até a última cidade do estado (ou até a cidade pedida)
-  function viagem(u, cidade) {
-    const legs = ROTAS[atual.nome].r, casaMs = marcas.filter(m => m.tipo === 'cid' && m.uf === u), so = casaMs.filter(m => m.el.dataset.c === cidade), alvos = so.length ? so : casaMs;
+  function viagem(u, cidade = '') {
+    const legs = ROTAS[atual.nome].r, casaMs = marcas.filter(m => m.tipo === 'cid' && m.uf === u), so = casaMs.filter(m => semAcento(m.el.dataset.c) === semAcento(cidade)), alvos = so.length ? so : casaMs;
     const ate = k => { const [x, y] = pontos(legs[k][0][1])[0]; if (Math.hypot(x - 732.7, y - 237.8) < 3) return [];
       const [j, r] = legs.slice(0, k).map((tr, j) => [j, perto(tr, x, y)]).sort((a, z) => a[1].d - z[1].d)[0]; return [...ate(j), ...corta(legs[j], r.em)]; };
     const op = legs.map((tr, k) => { const c = alvos.map(m => ({ m, ...perto(tr, m.x, m.y) })), ok = c.filter(x => x.d < 5); return { k, n: ok.length, d: Math.min(...c.map(x => x.d)), fim: (ok.length ? ok : c.sort((a, z) => a.d - z.d).slice(0, 1)).sort((a, z) => z.em - a.em)[0] }; }).sort((a, z) => z.n - a.n || a.d - z.d)[0];
     const tr = [...ate(op.k), ...corta(legs[op.k], Math.max(.6, op.fim.em))]; // .6: quando o destino é São Bento, o caminhão só dá a partida
-    return { tr, uf: u, cidade: op.fim.m.el.dataset.c };
+    const { m } = op.fim, q = pontos(tr.at(-1)[1]).at(-1); if (op.fim.d > 1) tr.push([['fim'], `${q.join()} ${m.x},${m.y}`]); // da estrada até a cidade do cliente
+    return { tr, uf: u, cidade: m.el.dataset.c, m };
   }
   // a travessia de rio vira um trecho à parte, porque a linha é tracejada
-  const separa = tr => tr.reduce((o, x, i) => { if (!i || (x[0][0] === 'rio') !== (tr[i - 1][0][0] === 'rio')) o.push([]); o.at(-1).push(x); return o; }, []);
+  const solta_ = x => ['rio', 'fim'].includes(x[0][0]) ? x[0][0] : '';
+  const separa = tr => tr.reduce((o, x, i) => { if (!i || solta_(x) !== solta_(tr[i - 1])) o.push([]); o.at(-1).push(x); return o; }, []);
   function preparar(legs) {
-    feitos.innerHTML = ''; camada.querySelectorAll('.passou').forEach(x => x.classList.remove('passou'));
+    feitos.innerHTML = ''; camada.querySelectorAll('.passou,.chegou').forEach(x => x.classList.remove('passou', 'chegou'));
     trechos = legs.flatMap(separa).map(tr => {
-      const rio = tr[0][0][0] === 'rio'; feitos.insertAdjacentHTML('beforeend', `<path class="feito${rio ? ' rio' : ''}" d="M${tr.map(x => x[1]).join(' ').replaceAll(' ', 'L')}"/>`);
+      const rio = !!solta_(tr[0]); feitos.insertAdjacentHTML('beforeend', `<path class="feito${rio ? ' rio' : ''}" d="M${tr.map(x => x[1]).join(' ').replaceAll(' ', 'L')}"/>`);
       const p = feitos.lastElementChild, total = p.getTotalLength(); let ac = 0;
       const partes = tr.map(([b, s]) => { const q = pontos(s); for (let i = 1; i < q.length; i++) ac += Math.hypot(q[i][0] - q[i - 1][0], q[i][1] - q[i - 1][1]); return [ac, b]; });
       if (!rio) { p.style.strokeDasharray = `${total} ${total}`; p.style.strokeDashoffset = parado ? 0 : total; }
@@ -152,37 +182,39 @@
     });
   }
   // O caminhão percorre um trecho de cada vez, pinta a estrada e acende as cidades. O mapa vai junto com ele.
-  // Com destino, vai só até lá e para; sem destino, faz a rota toda e recomeça.
+  // Com destino, vai só até lá e para; sem destino, faz a rota toda uma vez e mostra o mapa inteiro.
   function andar(legs, destino) {
     cancelAnimationFrame(quadro); preparar(legs);
-    const cam = caminhao, meus = trechos, minimo = destino ? trechos.reduce((a, x) => a + x.total, 0) / 15000 : 0; // destino longe: chega em até 15 s
-    let i = 0, feito = 0, antes = 0, dir = null, giro = 0, para = 0, fim = false; vista = destino ? 1300 : 1800;
+    acabou = false; svg.classList.remove('acabou'); repetir = () => { anda = true; irPara(casa, false, true); andar(legs, destino); };
+    const cam = caminhao, minimo = destino ? trechos.reduce((a, x) => a + x.total, 0) / 15000 : 0; // destino longe: chega em até 15 s
+    let i = 0, feito = 0, antes = 0, dir = null, giro = 0, para = 0; vista = destino ? 1300 : 1800;
     const corpo = cam.el.querySelector('.corpo'), placa = cam.el.querySelector('.cam-br'), txtPlaca = placa.querySelector('text');
+    const escrever = txt => { txtPlaca.textContent = txt; const w = Math.max(68, txtPlaca.getComputedTextLength() + 20), r = placa.querySelector('rect'); r.setAttribute('width', w); r.setAttribute('x', -w / 2); placa.style.display = ''; };
+    const termina = (b, s) => { acabou = true; svg.classList.add('acabou'); cam.txt = ''; agora.innerHTML = `<b>${b}</b><small>${s}</small>`; botaoPausa(); };
     const mostra = (dt = 0) => {
       const { p, total, partes, cids } = trechos[i], q = p.getPointAtLength(feito), t = p.getPointAtLength(Math.max(0, feito - 1.5)), w = p.getPointAtLength(Math.min(total, feito + 2.5));
       if (Math.hypot(w.x - t.x, w.y - t.y) > .1) { const alvo = Math.atan2(w.y - t.y, w.x - t.x); dir = dir === null || !feito ? alvo : dir + Math.atan2(Math.sin(alvo - dir), Math.cos(alvo - dir)) * (1 - Math.exp(-dt / 170)); }
       giro -= dt * .012; corpo.innerHTML = caminhao3d(dir || 0, giro, dt ? Math.abs(Math.sin(giro * .9)) * .9 : 0);
       cam.x = q.x; cam.y = q.y; cam.el.setAttribute('transform', `translate(${q.x} ${q.y}) scale(${escala()})`);
       if (!parado && p.style.strokeDasharray) p.style.strokeDashoffset = total - feito;
-      cids.forEach(c => { if (feito >= c.em && feito > 0) c.m.el.classList.add('passou'); });
+      cids.forEach(c => { if (feito >= c.em - .5 && feito > 0) c.m.el.classList.add('passou'); });
       const b = (partes.find(x => feito <= x[0] + .01) || partes.at(-1))[1][0], prox = cids.find(c => c.em > feito + .5);
-      const nome = b === 'rio' ? 'Travessia de rio' : b ? `BR-${b}` : 'Rodovia estadual', txt = `<b>${nome}</b><small>${destino ? `Indo para ${esc(UFS[destino.uf])}` : prox ? `Próxima: ${esc(prox.m.el.dataset.c)}` : 'Chegando ao destino'}</small>`;
-      if (cam.txt !== txt) { cam.txt = agora.innerHTML = txt; placa.style.display = b && b !== 'rio' ? '' : 'none'; txtPlaca.textContent = nome; }
+      const nome = b === 'rio' ? 'Travessia de rio' : b === 'fim' ? 'Até a sua cidade' : b ? `BR-${b}` : 'Rodovia estadual', txt = `<b>${nome}</b><small>${destino ? `Indo para ${esc(UFS[destino.uf])}` : prox ? `Próxima: ${esc(prox.m.el.dataset.c)}` : 'Chegando ao destino'}</small>`;
+      if (cam.txt !== txt) { cam.txt = agora.innerHTML = txt; if (+b) escrever(nome); else placa.style.display = 'none'; }
     };
     const passo = t => {
       quadro = requestAnimationFrame(passo);
       const dt = Math.min(60, t - (antes || t)); antes = t;
       if (document.hidden) return;
       if (vista > 0) vista -= dt; else if (segue) camera(cam, dt);
-      if (!anda || fim || vista > 0) return;
+      if (!anda || acabou || vista > 0) return;
       if (para > 0) { para -= dt; return; }
       feito += dt * Math.max(minimo, vb[2] / 11000); // atravessa a parte visível do mapa em 11 s, de perto ou de longe
       if (feito < trechos[i].total) return mostra(dt);
       feito = trechos[i].total; mostra(); para = destino ? 250 : 900; i++;
-      if (destino && i === trechos.length) { i--; fim = true; cam.txt = ''; agora.innerHTML = `<b>Chegou: ${esc(destino.cidade)}</b><small>${esc(UFS[destino.uf])}</small>`; return; }
-      feito = 0; if (i < trechos.length) return;
-      i = 0; if (segue) { irPara(casa, false, true); vista = 3500; } // terminou: mostra a rota toda e recomeça
-      setTimeout(() => { if (trechos !== meus || !cam.el.isConnected || !anda) return; trechos.forEach(x => { if (x.p.style.strokeDasharray) x.p.style.strokeDashoffset = x.total; }); camada.querySelectorAll('.passou').forEach(x => x.classList.remove('passou')); }, 3000);
+      if (destino && i === trechos.length) { i--; destino.m.el.classList.add('passou', 'chegou'); escrever(destino.cidade); return termina(`Chegou: ${esc(destino.cidade)}`, esc(UFS[destino.uf])); } // o nome vai na placa, porque o caminhão cobre o do mapa
+      if (i < trechos.length) { feito = 0; return; }
+      i--; const junto = segue; placa.style.display = 'none'; termina('Rota completa', plural(estados(atual).length, 'estado', 'estados')); if (junto) irPara(casa); else seguir(false);
     };
     cam.txt = ''; mostra(); quadro = requestAnimationFrame(passo); botaoPausa(); seguir(!parado);
   }
@@ -193,10 +225,10 @@
     vb = [cx + (cam.x - cx) * f - nw / 2, cy + (cam.y - cy) * f - nh / 2, nw, nh];
     if (muda) { pintarZoom(); pronto = false; } else { svg.setAttribute('viewBox', vb.map(v => v.toFixed(2)).join(' ')); if (!pronto) { pintarZoom(); rotular(); pronto = true; } }
   }
-  function seguir(v) { segue = v; pronto = false; marcas.forEach(m => { m.larg = 0; }); svg.classList.toggle('segue', v); $('seguir').hidden = v || !atual; if (v) svg.classList.remove('solto'); }
-  $('seguir').onclick = () => { vista = 0; cancelAnimationFrame(zoomId); if (!anda) { anda = true; botaoPausa(); } seguir(true); };
-  const botaoPausa = () => { pausa.setAttribute('aria-label', anda ? 'Parar o caminhão' : 'Andar com o caminhão'); pausa.innerHTML = `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${anda ? 'M8 5v14M16 5v14' : 'M8 5l11 7-11 7z'}"/></svg>`; };
-  pausa.onclick = () => { anda = !anda; botaoPausa(); };
+  function seguir(v) { segue = v; pronto = false; marcas.forEach(m => { m.larg = 0; }); svg.classList.toggle('segue', v); $('seguir').hidden = v || !atual; $('seguir').lastElementChild.textContent = acabou ? 'Ver de novo' : 'Seguir o caminhão'; if (v) svg.classList.remove('solto'); }
+  $('seguir').onclick = () => { if (acabou) return repetir(); vista = 0; cancelAnimationFrame(zoomId); if (!anda) { anda = true; botaoPausa(); } seguir(true); };
+  const botaoPausa = () => { const vai = anda && !acabou; pausa.setAttribute('aria-label', vai ? 'Parar o caminhão' : acabou ? 'Repetir a viagem' : 'Andar com o caminhão'); pausa.innerHTML = `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${vai ? 'M8 5v14M16 5v14' : 'M8 5l11 7-11 7z'}"/></svg>`; };
+  pausa.onclick = () => { if (acabou) return repetir(); anda = !anda; botaoPausa(); };
 
   // ---- escolhas ----
   const marca = (attr, v) => det.querySelectorAll(`[${attr}]`).forEach(b => b.setAttribute('aria-pressed', b.getAttribute(attr) === v));
@@ -207,35 +239,75 @@
     partes.forEach(s => trechos[0].p.insertAdjacentHTML('beforebegin', `<path class="br-on" d="M${s.replaceAll(' ', 'L')}"/>`));
     irPara(caixa(partes.flatMap(pontos), 1.35));
   }
-  const verMapa = () => { const m = svg.parentNode.getBoundingClientRect(); if (m.top < 0 || m.top > innerHeight * .5) svg.parentNode.scrollIntoView({ behavior: parado ? 'auto' : 'smooth' }); };
-  // o caminhão vai até o estado escolhido; tocar de novo volta para a rota toda
-  function verUF(u, cidade) {
-    camada.querySelectorAll('.br-on').forEach(x => x.remove()); marca('data-br', ''); marca('data-uf', u || '');
+  const rolar = e => { const m = e.getBoundingClientRect(); if (m.top < 0 || m.top > innerHeight * .5) e.scrollIntoView({ behavior: parado ? 'auto' : 'smooth' }); };
+  const verMapa = () => rolar(svg.parentNode), estadoNaTela = u => { const b = svg.querySelector(`[data-u="${u}"]`).getBBox(); return [[b.x, b.y], [b.x + b.width, b.y + b.height]]; };
+  // o caminhão vai até o lugar escolhido; tocar de novo no estado volta para a rota toda
+  function verUF(u, cidade = '') {
+    lugar = { uf: u, cidade: u ? cidade : '' };
+    camada.querySelectorAll('.br-on').forEach(x => x.remove()); marca('data-br', ''); mostrarLugar();
     svg.querySelectorAll('.foco').forEach(p => p.classList.remove('foco')); camada.querySelectorAll('.cid.on').forEach(p => p.classList.remove('on'));
-    const v = u && !parado && viagem(u, cidade);
     if (!u) { if (!parado) andar(ROTAS[atual.nome].r); return irPara(casa, false, !parado); }
-    const p = svg.querySelector(`[data-u="${u}"]`), b = p.getBBox(), l = ROTAS[atual.nome].c[u] || [];
-    p.classList.add('foco'); if (cidade) [...camada.querySelectorAll('.cid')].find(c => c.dataset.c === cidade)?.classList.add('on');
-    if (v) { anda = true; andar([v.tr], v); return irPara(caixa(v.tr.flatMap(x => pontos(x[1])).concat([[b.x, b.y], [b.x + b.width, b.y + b.height]])), false, true); }
-    irPara(estadoTodo(atual, u) || l.length < 3 ? caixa([[b.x, b.y], [b.x + b.width, b.y + b.height]], 1.08) : caixa(l.map(c => [c[1], c[2]]), 1.4));
+    svg.querySelector(`[data-u="${u}"]`).classList.add('foco');
+    if (cidade) marcarCidade()?.el.classList.add('on');
+    const l = ROTAS[atual.nome].c[u] || [];
+    if (!parado) { const v = viagem(u, cidade); anda = true; andar([v.tr], v); return irPara(caixa(v.tr.flatMap(x => pontos(x[1])).concat(estadoNaTela(u))), false, true); }
+    irPara(estadoTodo(atual, u) || l.length < 3 ? caixa(estadoNaTela(u), 1.08) : caixa(l.map(c => [c[1], c[2]]), 1.4));
   }
-  function abrir(id, uf, cidade) {
+  // a cidade da loja no mapa; quando a transportadora atende o estado inteiro, a posição vem da lista de cidades
+  function marcarCidade() {
+    const m = marcas.find(m => m.tipo === 'cid' && m.uf === lugar.uf && semAcento(m.el.dataset.c) === semAcento(lugar.cidade)); if (m) return m;
+    const c = CIDADES.find(c => c.uf === lugar.uf && c.nome && semAcento(c.nome) === semAcento(lugar.cidade));
+    if (!c?.x || atual && !estadoTodo(atual, lugar.uf)) return null;
+    poe(c.nome, c.uf, c.x, c.y, 8); const n = marcas.at(-1); if (atual) camada.insertBefore(n.el, caminhao.el); return n;
+  }
+  async function abrir(id, uf = '', cidade = '') {
+    const vez = ++pedidoN; if (cidade) await carregar(); if (vez !== pedidoN) return; // outra escolha chegou enquanto a lista baixava
     atual = TRANSPORTADORAS.find(t => apelido(t) === id) || null; sel.value = atual ? id : '';
-    const lugar = cidade && uf ? `${cidade} (${uf})` : UFS[uf] || '';
-    det.innerHTML = atual ? detalhes(atual, lugar) : lista(); casa = BRASIL; desenhar(atual);
-    document.title = `${atual ? `${atual.nome}: rota pelas BRs` : 'Transportadoras e rotas pelas BRs'} | Enxuga+`;
-    if (atual && uf && ROTAS[atual.nome].c[uf]) verUF(uf, cidade); else irPara(casa, false, !!atual && !parado);
+    lugar = { uf, cidade: uf ? cidade : '' };
+    svg.closest('.wrap').dataset.modo = atual ? 'rota' : uf ? 'lugar' : 'lista';
+    det.innerHTML = atual ? detalhes(atual) : uf ? opcoes() : lista(); casa = BRASIL; desenhar(atual); mostrarLugar();
+    document.title = `${atual ? `${atual.nome}: rota pelas BRs` : uf ? `Quem entrega em ${nomeLugar()}` : 'Transportadoras e rotas pelas BRs'} | Enxuga+`;
+    if (atual) return uf && ROTAS[atual.nome].c[uf] ? verUF(uf, cidade) : irPara(casa, false, !parado);
+    svg.classList.toggle('lugar', !!uf);
+    if (!uf) return irPara(BRASIL);
+    svg.querySelector(`[data-u="${uf}"]`).classList.add('foco'); if (cidade) marcarCidade()?.el.classList.add('on');
+    agora.innerHTML = `<b>${esc(cidade || UFS[uf])}</b><small>${plural(quemEntrega(uf, cidade).sim.length, 'opção', 'opções')} de entrega</small>`; irPara(caixa(estadoNaTela(uf), 1.5));
   }
-  const escolher = id => {
-    history.pushState(null, '', id ? `?t=${id}` : location.pathname); abrir(id); if (id) verMapa();
-  };
-  const doEndereco = () => { const q = new URLSearchParams(location.search); abrir(q.get('t'), UFS[q.get('uf')] ? q.get('uf') : '', q.get('cidade') || ''); };
-  sel.addEventListener('change', () => escolher(sel.value));
+  // cada escolha vira um passo do botão Voltar do celular
+  const ir = async (id, uf, cidade) => { history.pushState(null, '', location.href); await abrir(id, uf, cidade); if (atual) verMapa(); else rolar(busca.closest('.tr-busca')); };
+  const doEndereco = () => { const q = new URLSearchParams(location.search), uf = UFS[q.get('uf')] ? q.get('uf') : ''; return abrir(q.get('t'), uf, q.get('cidade') || ''); };
+  sel.addEventListener('change', () => { const t = TRANSPORTADORAS.find(t => apelido(t) === sel.value), fica = !t || ROTAS[t.nome].c[lugar.uf]; ir(sel.value, fica ? lugar.uf : '', fica ? lugar.cidade : ''); });
   addEventListener('popstate', doEndereco);
   det.addEventListener('click', e => {
-    const b = e.target.closest('button'); if (!b) return; const on = b.getAttribute('aria-pressed') === 'true';
-    if (b.dataset.t) escolher(b.dataset.t); else if (b.dataset.br) verBR(on ? '' : b.dataset.br); else if (b.dataset.uf) { verUF(on ? '' : b.dataset.uf); verMapa(); }
+    const b = e.target.closest('button'); if (!b) return; const on = b.getAttribute('aria-pressed') === 'true', d = b.dataset;
+    if (d.t) ir(d.t, lugar.uf, lugar.cidade); else if ('volta' in d) ir('', lugar.uf, lugar.cidade);
+    else if (d.br) { verBR(on ? '' : d.br); verMapa(); } else if (d.uf) { verUF(on ? '' : d.uf); verMapa(); } else if (d.cid) { verUF(d.em, d.cid); verMapa(); }
+    else if ('pedir' in d) { Pedido.entrega(lugar.uf, lugar.cidade, atual.nome); if (Pedido.itens().length) Pedido.abrir(); else location.href = 'catalogo.html'; }
   });
+
+  // ---- busca pela cidade ----
+  let CIDADES = [], baixando = null, pedidoN = 0;
+  const carregar = () => baixando ||= Promise.all(['js/cidades.json', 'js/cidades-mapa.json'].map(u => fetch(u, { signal: AbortSignal.timeout(10000) }).then(r => { if (!r.ok) throw r.status; return r.json(); })))
+    .then(([n, p]) => { CIDADES = [...Object.entries(UFS).map(([uf, e]) => ({ uf, nome: '', b: semAcento(e), r: e })), ...Object.entries(n).flatMap(([uf, l]) => l.map((nome, i) => ({ uf, nome, b: semAcento(nome), r: `${nome} (${uf})`, x: p[uf][2 * i], y: p[uf][2 * i + 1] })))]; })
+    .catch(() => { baixando = null; });
+  let achadas = [];
+  async function sugerir() {
+    const v = semAcento(busca.value.replace(/\s*\(.*$/, '')); if (v.length < 2) { sug.hidden = true; return; }
+    await carregar(); if (semAcento(busca.value.replace(/\s*\(.*$/, '')) !== v || document.activeElement !== busca) return;
+    const nota = c => c.b === v ? 0 : c.b.startsWith(v) ? 1 : c.b.includes(' ' + v) ? 2 : 9;
+    achadas = CIDADES.filter(c => nota(c) < 9).sort((a, z) => nota(a) - nota(z) || a.b.length - z.b.length).slice(0, 6);
+    sug.innerHTML = achadas.length ? achadas.map((c, i) => `<button type="button" data-i="${i}">${esc(c.r)}${c.nome ? '' : '<small>estado</small>'}</button>`).join('') : `<p>${CIDADES.length ? 'Cidade não encontrada. Confira o nome.' : 'Não deu para carregar as cidades agora. Toque no seu estado no mapa.'}</p>`;
+    sug.hidden = false;
+  }
+  const escolher = c => { sug.hidden = true; busca.blur(); busca.value = c.r; ir('', c.uf, c.nome); };
+  busca.addEventListener('focus', () => { carregar(); busca.select(); });
+  busca.addEventListener('input', () => { if (!busca.value && lugar.uf) { sug.hidden = true; ir('', '', ''); } else sugerir(); });
+  busca.addEventListener('keydown', e => { if (e.key === 'Escape') sug.hidden = true; if (e.key === 'ArrowDown') { e.preventDefault(); sug.querySelector('button')?.focus(); } });
+  sug.addEventListener('keydown', e => { const d = { ArrowDown: 'nextElementSibling', ArrowUp: 'previousElementSibling' }[e.key]; if (d) { e.preventDefault(); (e.target[d] || busca).focus(); } if (e.key === 'Escape') { sug.hidden = true; busca.focus(); } });
+  busca.closest('form').addEventListener('submit', async e => { e.preventDefault(); await sugerir(); if (achadas[0] && !sug.hidden) escolher(achadas[0]); });
+  sug.addEventListener('click', e => { const b = e.target.closest('button'); if (b) escolher(achadas[b.dataset.i]); });
+  document.addEventListener('click', e => { if (!e.target.closest('.tr-busca')) sug.hidden = true; });
+
   // botões e arrastar; tocar em um estado aproxima e mostra as cidades dele
   const zoom = z => { const w = Math.min(840, Math.max(40, vb[2] / z)), h = w * vb[3] / vb[2]; irPara([vb[0] + (vb[2] - w) / 2, vb[1] + (vb[3] - h) / 2, w, h], z > 1 || w < casa[2]); };
   document.querySelectorAll('[data-z]').forEach(b => { b.onclick = () => zoom(+b.dataset.z); });
@@ -249,7 +321,8 @@
   const solta = () => { if (pega && moveu) rotular(); pega = null; svg.classList.remove('arrasta'); };
   addEventListener('pointerup', solta); addEventListener('pointercancel', solta);
   svg.addEventListener('click', e => {
-    if (moveu || !atual) return; const c = e.target.closest('.cid'), u = e.target.dataset.u;
+    if (moveu) return; const c = e.target.closest('.cid'), u = e.target.dataset.u;
+    if (!atual) { if (u) ir('', u === lugar.uf && !lugar.cidade ? '' : u, ''); return; }
     if (c) { const era = c.classList.contains('on'); camada.querySelectorAll('.cid.on').forEach(x => x.classList.remove('on')); if (!era) { c.classList.add('on'); camada.append(c); } rotular(); }
     else if (u && ROTAS[atual.nome].c[u]) verUF(e.target.classList.contains('foco') ? '' : u);
   });
@@ -258,6 +331,5 @@
   console.assert(TRANSPORTADORAS.every(t => ROTAS[t.nome]), 'transportadora sem rota: rodar ferramentas/rotas.py');
   // conferência no console: todo estado de toda transportadora tem de ter caminho
   window.testarViagens = () => TRANSPORTADORAS.flatMap(t => { atual = t; desenhar(t); return estados(t).map(u => { const v = viagem(u), a = v.tr.at(-1)[1].split(' ').at(-1).split(',').map(Number), m = marcas.find(m => m.uf === u && m.el.dataset.c === v.cidade); return [t.nome, u, `${v.cidade} ${Math.hypot(m.x - a[0], m.y - a[1]).toFixed(1)}`, v.tr.length]; }); });
-  doEndereco();
-  if (atual) svg.parentNode.scrollIntoView(); // quem vem da setinha das Entregas já cai no mapa
+  doEndereco().then(() => { if (atual) svg.parentNode.scrollIntoView(); }); // quem vem da setinha das Entregas já cai no mapa
 }

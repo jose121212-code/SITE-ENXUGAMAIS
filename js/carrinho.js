@@ -39,7 +39,10 @@ const Pedido = (() => {
   }
 
   // Quem pode levar para a cidade escolhida, e quem vai na mensagem
-  const opcoesFrete = () => fretistas(pedido.uf, pedido.cidade);
+  const opcoesFrete = () => {
+    const o = fretistas(pedido.uf, pedido.cidade), t = !pedido.cidade && TRANSPORTADORAS.find(t => t.nome === pedido.frete);
+    return t && !o.includes(t.nome) && (!pedido.uf || passa(t, pedido.uf)) ? [...o, t.nome] : o; // escolhida na página Transportadoras, antes da cidade
+  };
   const escolhido = () => { const o = opcoesFrete(); return o.length === 1 ? o[0] : o.includes(pedido.frete) ? pedido.frete : ''; };
   const contato = nome => FRETISTAS[nome] ? `${nome}, WhatsApp ${telefone(FRETISTAS[nome])}` : nome;
 
@@ -52,8 +55,9 @@ const Pedido = (() => {
     });
     l.push('', `Quantidade total: ${total()}`);
     const cidade = pedido.cidade.trim(), quem = escolhido();
-    if (pedido.uf || cidade) {
-      l.push('', `Entrega em: ${[cidade, pedido.uf].filter(Boolean).join('/')}${pedido.cep ? `, CEP ${pedido.cep}` : ''}`);
+    if (pedido.uf || cidade || quem) {
+      l.push('');
+      if (pedido.uf || cidade) l.push(`Entrega em: ${[cidade, pedido.uf].filter(Boolean).join('/')}${pedido.cep ? `, CEP ${pedido.cep}` : ''}`);
       if (quem) l.push(`Frete com: ${contato(quem)}`, ...(FRETISTAS[quem] ? [] : ['Pode me passar o contato do frete?']));
       else l.push('Pode me indicar quem faz o frete para a minha cidade?');
     }
@@ -166,7 +170,7 @@ const Pedido = (() => {
     if (d && (d.erro || !UFS[d.uf])) texto = 'CEP não encontrado. Confira o número ou escolha o estado e a cidade abaixo.';
     avisoCep.textContent = texto || `${d.localidade}/${d.uf}`;
     if (texto) return semCepAberto(true);
-    Object.assign(pedido, { cep: cep.value, uf: d.uf, cidade: d.localidade, frete: '' });
+    Object.assign(pedido, { cep: cep.value, uf: d.uf, cidade: d.localidade });
     uf.value = d.uf; mostrarCidades(); mostrarFrete(); mudou(false);
   }
   const semCep = () => { pedido.cep = cep.value = avisoCep.textContent = ''; }; // endereço trocado à mão: o CEP não vale mais
@@ -196,7 +200,7 @@ const Pedido = (() => {
   function mudou(tudo = true) { guardar(); if (tudo) desenhar(); else resumo(); }
   function abrir() { semCepAberto(!!pedido.uf); desenhar(); if (!dlg.open) dlg.showModal(); }
 
-  uf.addEventListener('change', () => { semCep(); pedido.uf = uf.value; pedido.cidade = pedido.frete = ''; mostrarCidades(); mostrarFrete(); mudou(false); });
+  uf.addEventListener('change', () => { semCep(); pedido.uf = uf.value; pedido.cidade = ''; mostrarCidades(); mostrarFrete(); mudou(false); });
   cep.addEventListener('input', buscarCep);
   cidade.addEventListener('change', () => { semCep(); pedido.cidade = cidade.value; mostrarFrete(); mudou(false); });
   frete.addEventListener('change', () => { pedido.frete = frete.value; mostrarFrete(); mudou(false); });
@@ -219,5 +223,7 @@ const Pedido = (() => {
   document.querySelector('.header .wrap, .pg-top').append(abre);
   document.querySelectorAll('[data-pedido]').forEach(d => d.replaceWith(formulario(modelo(d.dataset.pedido))));
   resumo();
-  return { formulario, abrir, mensagem, link, somar, quantos, total, SORTIDO, itens: () => pedido.itens.map(i => ({ q: i.q, cor: i.c, nome: modelo(i.s).nome })) };
+  // a página Transportadoras manda para cá o frete e o lugar escolhidos
+  const entrega = (uf, cidade, frete) => { Object.assign(pedido, uf ? { cep: '', uf, cidade, frete } : { frete }); mudou(); };
+  return { entrega, formulario, abrir, mensagem, link, somar, quantos, total, SORTIDO, itens: () => pedido.itens.map(i => ({ q: i.q, cor: i.c, nome: modelo(i.s).nome })) };
 })();

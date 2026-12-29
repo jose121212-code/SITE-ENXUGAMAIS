@@ -60,31 +60,36 @@
 </header>
 
 <main>
-  <section class="ent-hero">
+  <section class="ent-hero tr-hero">
     <div class="wrap">
       <p class="eyebrow">Rotas pelas BRs do Brasil</p>
       <h1>Transportadoras</h1>
-      <p>Escolha a transportadora e acompanhe no mapa as estradas e as cidades por onde ela passa.</p>
+      <p>Digite a sua cidade e veja quem entrega, por onde passa e como falar.</p>
     </div>
   </section>
   <section class="ent tr">
     <div class="wrap">
+      <div class="ent-side tr-busca">
+        <form role="search">
+          <label for="cid">Sua cidade</label>
+          <div class="tr-campo"><input id="cid" type="search" autocomplete="off" placeholder="Exemplo: Caruaru" enterkeyhint="search"><button type="submit" aria-label="Buscar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 5 5"/></svg></button></div>
+          <div id="sug" class="tr-sug" aria-live="polite" hidden></div>
+        </form>
+        <label for="tr">Ou escolha a transportadora</label>
+        <select id="tr"><option value="">Todas as transportadoras</option></select>
+      </div>
       <div class="ent-map tr-map">
         <svg id="svg" viewBox="0 0 840 790" role="group" aria-label="Mapa do Brasil com a rota da transportadora"></svg>
-        <button type="button" id="seguir" class="tr-seguir" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h12v10H2zM14 10h4l4 4v2h-8z"/><circle cx="7" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg>Seguir o caminhão</button>
+        <button type="button" id="seguir" class="tr-seguir" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h12v10H2zM14 10h4l4 4v2h-8z"/><circle cx="7" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg><span>Seguir o caminhão</span></button>
         <div class="tr-barra">
-        <p id="agora" aria-hidden="true">Escolha uma transportadora para ver a rota</p>
+        <p id="agora" aria-hidden="true">Toque no seu estado para ver quem entrega</p>
           <button type="button" id="pausa" hidden></button>
           <button type="button" data-z="1.6" aria-label="Aproximar o mapa"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
           <button type="button" data-z=".625" aria-label="Afastar o mapa"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
           <button type="button" id="tudo" aria-label="Ver a rota inteira"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
         </div>
       </div>
-      <aside class="ent-side">
-        <label for="tr">Escolha a transportadora</label>
-        <select id="tr"><option value="">Todas as transportadoras</option></select>
-        <div id="det" aria-live="polite"></div>
-      </aside>
+      <aside class="ent-side" id="det" aria-live="polite"></aside>
     </div>
   </section>
 </main>
