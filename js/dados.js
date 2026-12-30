@@ -151,7 +151,7 @@ const MODELOS = Object.entries(CATEGORIAS).flatMap(([id, [, nomes]]) => [...nome
   return { nome, cat: id, cores, n, fardo: id !== 'panos' && cores.length > 1 };
 }));
 console.assert(MODELOS.every(m => m.cores.length), 'modelo sem produto');
-// Ficha técnica de cada modelo. Redes: comprimento x largura e peso da peça; as outras linhas usam gramatura. shortcut: valores XX/YY provisórios até a fábrica mandar os dados reais.
+// Ficha técnica de cada modelo. Redes: comprimento x largura e peso da peça; as outras linhas usam gramatura. shortcut: o que está com XX/YY não aparece no site; é só trocar pelo dado real da fábrica que passa a aparecer.
 const FICHA = {
   'Manta Uga': { gramatura: 'XX g/m²', medidas: 'XX x YY cm', composicao: 'XX% algodão', fardo: 'XX peças' },
   'Manta Oslo': { gramatura: 'XX g/m²', medidas: 'XX x YY cm', composicao: 'XX% algodão', fardo: 'XX peças' },
@@ -184,7 +184,7 @@ const FICHA = {
   'Toalha de Rosto Amor': { gramatura: 'XX g/m²', medidas: 'XX x YY cm', composicao: 'XX% algodão', fardo: 'XX peças' },
 };
 const slug = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-MODELOS.forEach(m => { m.slug = slug(m.nome); m.ficha = FICHA[m.nome]; m.medida = m.ficha && [m.ficha.medidas, m.ficha.peso].filter(v => v && !v.includes('XX')).join(' · '); });
+MODELOS.forEach(m => { m.slug = slug(m.nome); m.ficha = FICHA[m.nome] && Object.fromEntries(Object.entries(FICHA[m.nome]).filter(([, v]) => !v.includes('XX'))); m.medida = m.ficha && [m.ficha.medidas, m.ficha.peso].filter(Boolean).join(' · '); });
 console.assert(MODELOS.every(m => m.ficha), 'modelo sem ficha técnica');
 // Fotos de cada modelo no catálogo: uma por cor; quem não tem cores mostra até 8 fotos. n = posição na galeria (g/)
 // Melhores fotos de cada um, na ordem em que aparecem; a primeira é a grande.

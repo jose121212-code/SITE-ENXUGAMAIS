@@ -479,10 +479,23 @@ a.contact-card:hover { border-color: var(--pink); transform: translateY(-4px); }
 }
 
 /* Página de cada rede: todas as fotos por cor; no celular passa de lado */
+.compra { padding: 0 0 10px; }
 .cor-nome { margin: 28px 0 10px; color: var(--navy); font-size: 1.1rem; font-weight: 500; } .cor-nome span { margin-left: 6px; color: var(--muted); font-size: .9rem; font-weight: 400; }
 .cor-fotos { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
 .cor-fotos img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; background: #fff; }
 @media (max-width: 900px) {
-  .cor-fotos { display: flex; overflow-x: auto; gap: 10px; padding-bottom: 8px; scroll-snap-type: x mandatory; }
-  .cor-fotos img { flex: 0 0 72%; width: 72%; max-width: 320px; scroll-snap-align: start; }
+  /* foto e pedido primeiro, texto depois */
+  .prod { display: flex; flex-direction: column; }
+  .prod > .fotos { order: 1; padding: 14px 0 0; } .prod > .compra { order: 2; } .prod > .texto:not(.compra) { order: 3; } .prod > .bloco:not(.fotos) { order: 4; }
+  .prod .fotos h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .prod .trilha { padding-top: 12px; }
+  .page-banner:has(+ .prod) { padding: 22px 0 18px; } .page-banner:has(+ .prod) p { margin-top: 4px; }
+  .compra .ped-form { margin: 14px 0 8px; }
+  /* todas as fotos numa fileira só, que passa de lado; o nome da cor acompanha */
+  .cores, .fotos .grid { display: flex; overflow-x: auto; gap: 10px; padding-bottom: 8px; scroll-snap-type: x proximity; }
+  .cores > div { flex: none; }
+  .cor-fotos { display: flex; gap: 10px; }
+  .cor-fotos img, .fotos .card { flex: none; width: min(72vw, 320px); scroll-snap-align: start; }
+  .cor-nome { position: sticky; left: 0; width: fit-content; margin: 0 0 8px; }
+  .fotos .card-name { margin-top: 8px; }
 }

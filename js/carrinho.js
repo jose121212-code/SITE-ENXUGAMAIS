@@ -12,13 +12,13 @@ const Pedido = (() => {
   };
   const qtdValida = q => Math.min(9999, Math.max(1, Math.trunc(+q) || 1));
 
-  let pedido = { itens: [], cep: '', uf: '', cidade: '', frete: '' };
+  let pedido = { itens: [], nome: '', loja: '', cep: '', uf: '', cidade: '', frete: '' };
   function ler() {
     try {
       const p = JSON.parse(localStorage.pedido);
       // modelo ou cor que saiu do site some da lista
       const itens = p.itens.filter(i => modelo(i.s) && (!i.c || cores(modelo(i.s)).includes(i.c))).map(i => ({ s: i.s, c: i.c, q: qtdValida(i.q) }));
-      pedido = { itens, cep: String(p.cep || ''), uf: UFS[p.uf] ? p.uf : '', cidade: String(p.cidade || ''), frete: String(p.frete || '') };
+      pedido = { itens, nome: String(p.nome || ''), loja: String(p.loja || ''), cep: String(p.cep || ''), uf: UFS[p.uf] ? p.uf : '', cidade: String(p.cidade || ''), frete: String(p.frete || '') };
     } catch {}
   }
   const guardar = () => { try { localStorage.pedido = JSON.stringify(pedido); } catch {} };
@@ -48,7 +48,10 @@ const Pedido = (() => {
 
   const total = () => pedido.itens.reduce((s, i) => s + i.q, 0);
   function mensagem() {
-    const l = ['Olá! Montei este pedido no site da Enxuga+:', ''];
+    const l = ['Olá! Montei este pedido no site da Enxuga+:', ''], nome = pedido.nome.trim(), loja = pedido.loja.trim();
+    if (nome) l.push(`Nome: ${nome}`);
+    if (loja) l.push(`Loja: ${loja}`);
+    if (nome || loja) l.push('');
     pedido.itens.forEach((i, n) => {
       const m = modelo(i.s);
       l.push(`${n + 1}. *${m.nome}*${i.c ? ` (${m.fardo && i.c !== SORTIDO ? 'preferência: ' : ''}${i.c})` : ''} - Quantidade: ${i.q}`);
@@ -98,6 +101,10 @@ const Pedido = (() => {
   <div class="ped-vazio"><p>Seu pedido está vazio. Escolha um produto, informe a quantidade e toque em "Adicionar ao pedido".</p><a class="btn btn-solid" href="${raiz}index.html#produtos">Ver produtos</a></div>
   <div class="ped-cheio">
     <table><thead><tr><th scope="col">Produto</th><th scope="col">Quantidade</th><th scope="col"><span class="ped-oculto">Remover</span></th></tr></thead><tbody></tbody><tfoot><tr><th scope="row">Total</th><td colspan="2"></td></tr></tfoot></table>
+    <div class="ped-frete ped-quem">
+      <label>Seu nome<input name="nome" autocomplete="name" maxlength="80" required></label>
+      <label>Nome da loja (opcional)<input name="loja" autocomplete="organization" maxlength="80"></label>
+    </div>
     <fieldset><legend>Frete para a sua cidade <small>(opcional)</small></legend>
       <div class="ped-frete">
         <label class="todo">CEP<input name="cep" inputmode="numeric" autocomplete="postal-code" maxlength="9" placeholder="00000-000"></label>
@@ -115,7 +122,7 @@ const Pedido = (() => {
   </div>
 </div>`;
   const $ = s => dlg.querySelector(s);
-  const cep = $('[name=cep]'), avisoCep = $('.ped-cep'), uf = $('[name=uf]'), cidade = $('[name=cidade]'), frete = $('[name=frete]');
+  const nome = $('[name=nome]'), loja = $('[name=loja]'), cep = $('[name=cep]'), avisoCep = $('.ped-cep'), uf = $('[name=uf]'), cidade = $('[name=cidade]'), frete = $('[name=frete]');
   Object.keys(UFS).sort((a, b) => UFS[a].localeCompare(UFS[b], 'pt')).forEach(u => uf.append(new Option(UFS[u], u)));
 
   const abre = botao('ped-abre', '', abrir);
@@ -194,13 +201,21 @@ const Pedido = (() => {
   }
   function desenhar() {
     $('tbody').replaceChildren(...pedido.itens.map(linha));
-    cep.value = pedido.cep; avisoCep.textContent = ''; uf.value = pedido.uf;
+    nome.value = pedido.nome; loja.value = pedido.loja; cep.value = pedido.cep; avisoCep.textContent = ''; uf.value = pedido.uf;
     mostrarCidades(); mostrarFrete(); resumo();
   }
   function mudou(tudo = true) { guardar(); if (tudo) desenhar(); else resumo(); }
   function abrir() { semCepAberto(!!pedido.uf); desenhar(); if (!dlg.open) dlg.showModal(); }
 
   uf.addEventListener('change', () => { semCep(); pedido.uf = uf.value; pedido.cidade = ''; mostrarCidades(); mostrarFrete(); mudou(false); });
+  for (const c of [nome, loja]) c.addEventListener('input', () => { pedido[c.name] = c.value; mudou(false); });
+  // o pedido só segue com o nome, também pelos botões do catálogo
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href*="wa.me/"]');
+    if (!a || !pedido.itens.length || pedido.nome.trim() || a.href !== new URL(link()).href) return;
+    e.preventDefault(); e.stopPropagation();
+    abrir(); nome.value = ''; nome.focus(); nome.reportValidity();
+  }, true);
   cep.addEventListener('input', buscarCep);
   cidade.addEventListener('change', () => { semCep(); pedido.cidade = cidade.value; mostrarFrete(); mudou(false); });
   frete.addEventListener('change', () => { pedido.frete = frete.value; mostrarFrete(); mudou(false); });

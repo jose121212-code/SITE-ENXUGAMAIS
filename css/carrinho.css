@@ -49,6 +49,7 @@
 .ped legend { float: left; width: 100%; margin-bottom: 12px; padding: 0; font-weight: 500; color: var(--navy); }
 .ped legend small { font-weight: 400; color: var(--muted); }
 .ped-frete { clear: both; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.ped-quem { margin-top: 10px; }
 .ped-frete .todo { grid-column: 1 / -1; }
 .ped-cep { margin: -6px 0 0; font-size: .88rem; color: var(--navy); }
 .ped-cep:empty { display: none; }

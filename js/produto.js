@@ -13,6 +13,7 @@
   // Fotos de ambiente do site: as do próprio modelo quando existem, senão as da linha
   const EM_USO = { 'manta-uga': 'mantas-uga', 'manta-oslo': 'mantas-oslo', 'manta-tijolinho': 'mantas-tijolinho', 'manta-croche': 'mantas-croche', mantas: 'mantas-uga', redes: 'redes', panos: 'panos-prato', toalhas: 'toalhas' };
   const capa = m => `fotos/produtos/${m.cores[0].k}.jpg?v=4`;
+  const resumo = m => m.ficha.peso ? `Peso ${m.ficha.peso}` : m.ficha.gramatura ? `Gramatura ${m.ficha.gramatura}` : m.n > 1 ? `${m.n} ${m.cat === 'panos' ? 'opções' : 'cores'}` : 'Atacado para lojistas';
   const artigo = m => /^(Pano|Kit)/.test(m.nome) ? 'o' : 'a';
 
   // Endereço: produto.html?m=manta-uga (menu da plaquinha), &ver=1 (detalhes), ?todos=1 (todos os produtos)
@@ -33,7 +34,7 @@
   function menu(m) {
     document.title = `${m.nome} | Enxuga+`;
     const img = el('img', 'op-capa'); img.src = capa(m); img.alt = m.nome;
-    const h1 = el('h1', '', m.nome), sub = el('p', 'pg-sub', m.ficha.peso ? `Peso ${m.ficha.peso}` : `Gramatura ${m.ficha.gramatura}`);
+    const h1 = el('h1', '', m.nome), sub = el('p', 'pg-sub', resumo(m));
     const op = (ic, titulo, texto, acao) => {
       const b = el(typeof acao === 'string' ? 'a' : 'button', 'op');
       b.innerHTML = icone(ic);
@@ -66,7 +67,7 @@
       f.append(img); uso.append(f);
     }
     const ficha = el('table', 'ficha');
-    for (const [k, v] of [m.ficha.peso ? ['Peso', m.ficha.peso] : ['Gramatura', m.ficha.gramatura], ['Medidas', m.ficha.medidas], ['Composição', m.ficha.composicao], ['Peças por fardo', m.ficha.fardo], [m.cat === 'panos' ? 'Opções' : 'Cores', String(m.n || m.cores.length)]]) {
+    for (const [k, v] of [['Peso', m.ficha.peso], ['Gramatura', m.ficha.gramatura], ['Medidas', m.ficha.medidas], ['Composição', m.ficha.composicao], ['Peças por fardo', m.ficha.fardo], [m.cat === 'panos' ? 'Opções' : 'Cores', String(m.n || m.cores.length)]].filter(([, v]) => v)) {
       const tr = el('tr'); tr.append(el('th', '', k), el('td', '', v)); ficha.append(tr);
     }
     const nota = el('p', 'nota', m.fardo ? FARDO : 'Venda no atacado, com pedido mínimo de R$ 1.000.');
@@ -76,7 +77,7 @@
     aval.querySelector('a').href = wa(`Olá! Quero deixar minha avaliação sobre ${artigo(m)} ${m.nome}: `);
     const pedir = el('a', 'btn btn-solid pedir', 'Pedir pelo WhatsApp');
     pedir.href = wa(`Olá! Vi ${artigo(m)} ${m.nome} pela plaquinha e quero fazer um pedido.`); pedir.target = '_blank'; pedir.rel = 'noopener';
-    main.replaceChildren(voltar, el('h1', '', m.nome), el('p', 'pg-sub', m.ficha.peso ? `Peso ${m.ficha.peso}` : `Gramatura ${m.ficha.gramatura}`),
+    main.replaceChildren(voltar, el('h1', '', m.nome), el('p', 'pg-sub', resumo(m)),
       fotos, Pedido.formulario(m), el('h2', '', 'Características técnicas'), ficha, nota,
       el('h2', '', 'Em uso'), uso,
       cadastro(m),
@@ -97,7 +98,7 @@
         a.href = `?m=${m.slug}&ver=1`;
         a.addEventListener('click', e => { e.preventDefault(); ir({ m: m.slug, ver: 1 }); });
         img.src = capa(m); img.alt = ''; img.loading = 'lazy';
-        a.append(img, el('strong', '', m.nome), el('span', '', m.ficha.peso || m.ficha.gramatura));
+        a.append(img, el('strong', '', m.nome), el('span', '', resumo(m)));
         grade.append(a);
       }
       partes.push(grade);
