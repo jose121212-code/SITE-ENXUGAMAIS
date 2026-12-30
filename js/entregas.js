@@ -44,7 +44,7 @@ let cidades;
 const show=async u=>{
  document.querySelectorAll('path.on').forEach(p=>p.classList.remove('on'));
  cidade.disabled=true;
- cidade.replaceChildren(new Option(u?'Carregando...':'Escolha o estado primeiro',''));
+ cidade.replaceChildren(new Option(u?'Carregando…':'Escolha o estado primeiro',''));
  mostrar();
  if(!u)return;
  document.getElementById('p-'+u).classList.add('on');

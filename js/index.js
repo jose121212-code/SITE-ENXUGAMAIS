@@ -176,7 +176,7 @@
     e.preventDefault();
     const f = new FormData(e.target), ok = $('catOk');
     open(wa(`Olá! Sou ${f.get('nome')}, de ${f.get('cidade')}. Quero receber o catálogo de atacado da Enxuga+. Meu WhatsApp: ${f.get('tel')}.`), '_blank', 'noopener');
-    ok.hidden = false; ok.textContent = 'Preparando o catálogo...';
+    ok.hidden = false; ok.textContent = 'Preparando o catálogo…';
     if (!window.claude?.use) {
       const a = el('a'); a.href = pdf; a.download = 'Catalogo-Enxuga.pdf'; document.body.append(a); a.click(); a.remove();
       ok.textContent = 'Pronto! O download do catálogo começou.'; return;

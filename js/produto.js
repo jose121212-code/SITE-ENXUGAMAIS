@@ -124,7 +124,7 @@
       if (!interesse.length) { msg.hidden = false; msg.textContent = 'Escolha pelo menos uma opção em "Quero saber de".'; return; }
       const dados = { nome: d.get('nome').trim(), cidade: d.get('cidade').trim(), uf: d.get('uf'), whatsapp: d.get('whatsapp').trim(), interesse: interesse.join(', '), origem: m ? m.slug : 'todos-os-produtos' };
       const botao = f.querySelector('button'); botao.disabled = true;
-      msg.hidden = false; msg.textContent = 'Enviando...';
+      msg.hidden = false; msg.textContent = 'Enviando…';
       if (!CADASTRO_URL) {
         // Sem planilha ligada: o cadastro vai como mensagem para o WhatsApp da Enxuga+
         open(wa(`Olá! Quero receber novidades de: ${dados.interesse}. Sou ${dados.nome}, de ${dados.cidade}/${dados.uf}. WhatsApp: ${dados.whatsapp}.`), '_blank', 'noopener');

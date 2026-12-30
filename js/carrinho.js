@@ -186,7 +186,7 @@ const Pedido = (() => {
     if (u && cidade.dataset.uf === u && [...cidade.options].some(o => o.value === pedido.cidade)) { cidade.value = pedido.cidade; return; } // já está na tela
     cidade.dataset.uf = '';
     cidade.disabled = !u;
-    cidade.replaceChildren(new Option(u ? 'Carregando...' : 'Escolha o estado', ''));
+    cidade.replaceChildren(new Option(u ? 'Carregando…' : 'Escolha o estado', ''));
     if (!u) return;
     const lista = [...((await listaCidades())[u] || [])];
     if (u !== pedido.uf) return; // o estado mudou enquanto a lista carregava
@@ -202,7 +202,7 @@ const Pedido = (() => {
     cep.value = n.length > 5 ? `${n.slice(0, 5)}-${n.slice(5)}` : n;
     pedido.cep = ''; avisoCep.textContent = ''; mudou(false);
     if (n.length < 8) return;
-    avisoCep.textContent = 'Buscando o CEP...';
+    avisoCep.textContent = 'Buscando o CEP…';
     let d, texto;
     try { d = await (await fetch(`https://viacep.com.br/ws/${n}/json/`, { signal: AbortSignal.timeout(8000) })).json(); }
     catch { texto = 'Não deu para buscar o CEP agora. Escolha o estado e a cidade abaixo.'; }
@@ -285,6 +285,9 @@ const Pedido = (() => {
   document.addEventListener('click', e => { if (correu && e.isTrusted && e.target.closest('.mais, .ped-passo')) { e.stopPropagation(); correu = false; } }, true);
   document.addEventListener('contextmenu', e => { if (e.target.closest('.mais button, .ped-passo button')) e.preventDefault(); });
 
+  // teclado: o primeiro Tab da página oferece pular o menu (sem mudar o #, que a página inicial usa para trocar de tela)
+  const pular = botao('pular btn btn-solid', 'Pular para o conteúdo', () => { const m = document.querySelector('main'); m.tabIndex = -1; m.focus(); });
+  document.body.prepend(pular);
   // menu do celular: a tecla Enter também abre
   document.getElementById('menu')?.addEventListener('keydown', e => { if (e.key === 'Enter') e.target.click(); });
 
