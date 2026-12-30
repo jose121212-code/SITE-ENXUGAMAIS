@@ -477,3 +477,12 @@ a.contact-card:hover { border-color: var(--pink); transform: translateY(-4px); }
   .lb-med { margin-top: 4px; } .lb-note { margin-top: 6px; padding: 5px 10px; font-size: .78rem; line-height: 1.35; }
   .lb-foot { padding: 8px 16px; } .lb-foot .ped-form { margin-bottom: 4px; } .lb-foot .btn-line { padding: 8px 14px; border: 0; }
 }
+
+/* Página de cada rede: todas as fotos por cor; no celular passa de lado */
+.cor-nome { margin: 28px 0 10px; color: var(--navy); font-size: 1.1rem; font-weight: 500; } .cor-nome span { margin-left: 6px; color: var(--muted); font-size: .9rem; font-weight: 400; }
+.cor-fotos { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
+.cor-fotos img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; background: #fff; }
+@media (max-width: 900px) {
+  .cor-fotos { display: flex; overflow-x: auto; gap: 10px; padding-bottom: 8px; scroll-snap-type: x mandatory; }
+  .cor-fotos img { flex: 0 0 72%; width: 72%; max-width: 320px; scroll-snap-align: start; }
+}

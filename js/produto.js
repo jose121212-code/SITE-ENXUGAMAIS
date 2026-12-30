@@ -52,9 +52,10 @@
     const voltar = el('button', 'voltar', '← Voltar'); voltar.type = 'button';
     voltar.addEventListener('click', () => history.length > 1 ? history.back() : ir({ m: m.slug }));
     const fotos = el('div', 'fotos');
-    for (const p of m.cores) {
+    // Redes: todas as fotos, cor por cor; as outras linhas têm uma por cor
+    for (const [p, src] of m.cores.flatMap(p => m.cat === 'redes' ? Array.from({ length: p.g }, (_, n) => [p, `fotos/catalogo/${p.i}-${n}.webp`]) : [[p, `fotos/produtos/${p.k}.jpg?v=4`]])) {
       const f = el('figure'), img = el('img');
-      img.src = `fotos/produtos/${p.k}.jpg?v=4`; img.alt = p.n; img.loading = 'lazy';
+      img.src = src; img.alt = p.n; img.loading = 'lazy';
       f.append(img); if (p.cor) f.append(el('figcaption', '', p.cor));
       fotos.append(f);
     }

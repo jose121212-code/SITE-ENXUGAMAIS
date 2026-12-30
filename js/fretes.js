@@ -58,7 +58,7 @@ const REGIOES = [
 
 const semAcento = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 const regiao = uf => REGIOES.find(r => r.s.includes(uf));
-const estadoTodo = (t, uf) => (t.inteiro || '').split(' ').includes(uf);
+const estadoTodo = (t, uf) => !!uf && (t.inteiro || '').split(' ').includes(uf);
 const locais = (t, uf) => (t.cidades?.[uf] || []).map(c => c.split(':'));
 const passa = (t, uf) => locais(t, uf).length > 0 || (t.confirmar || '').split(' ').includes(uf);
 // Para a cidade (ou o estado todo, sem cidade): quem atende (sim) e quem só passa em outras cidades do estado (talvez)
