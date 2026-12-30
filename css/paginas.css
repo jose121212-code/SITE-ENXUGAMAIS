@@ -8,7 +8,7 @@
 .pg-sub { text-align: center; color: var(--muted); margin: 0 0 26px; }
 .pg h2 { font-size: 1.35rem; color: var(--navy); margin: 40px 0 14px; }
 .pg-foot { text-align: center; font-size: .85rem; color: var(--muted); padding: 0 20px 30px; }
-.pg-foot a { color: var(--navy); }
+.pg-foot a { display: inline-block; padding: 12px 4px; color: var(--navy); }
 
 /* Contatos */
 .ct-grupo { font-size: .72rem; letter-spacing: .22em; text-transform: uppercase; color: var(--pink); margin: 26px 0 10px; font-weight: 500; }
@@ -18,8 +18,8 @@
 .ct-info span { font-size: .92rem; color: var(--muted); font-variant-numeric: tabular-nums; }
 .ct-acoes { display: flex; flex-direction: column; gap: 8px; }
 .ct-acoes a, .ct-acoes button { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 16px; border-radius: 999px; font: inherit; font-size: .85rem; font-weight: 500; text-decoration: none; cursor: pointer; white-space: nowrap; }
-.ct-wa { background: #1fa855; color: #fff; border: 0; }
-.ct-wa:hover { background: #178a45; }
+.ct-wa { background: #15803f; color: #fff; border: 0; }
+.ct-wa:hover { background: #106632; }
 .ct-salvar { background: none; color: var(--navy); border: 1px solid #cfd1da; }
 .ct-salvar:hover { border-color: var(--navy); }
 

@@ -10,6 +10,8 @@
   });
   // As outras fotos da abertura só baixam depois que a página terminou de carregar
   addEventListener('load', () => document.querySelectorAll('[data-foto]').forEach(d => d.style.setProperty('--img', `url(${new URL(`${d.dataset.foto}-${innerWidth * devicePixelRatio > 900 ? 1600 : 800}.webp`, document.baseURI)})`)));
+  const pausa = document.getElementById('heroPausa');
+  pausa.addEventListener('click', () => pausa.setAttribute('aria-label', pausa.parentNode.classList.toggle('parado') ? 'Continuar a troca de fotos' : 'Pausar a troca de fotos'));
   document.getElementById('ano').textContent = new Date().getFullYear();
   document.querySelectorAll('.nav a').forEach(a => a.addEventListener('click', () => document.getElementById('menu').checked = false));
 
@@ -131,7 +133,7 @@
       return b;
     }));
     $('lbPedido').replaceChildren(Pedido.formulario(m));
-    lb.showModal();
+    abrirJanela(lb);
     document.documentElement.dataset.produto = m.nome; // lido pelo medicao.js
     document.dispatchEvent(new CustomEvent('produto', { detail: m.nome }));
     showColor(m, m.cores[0]);

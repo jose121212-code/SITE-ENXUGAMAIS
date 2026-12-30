@@ -236,7 +236,7 @@ ${porCor ? fotos : ''}<ul class="linhas l${cores.length}">${linhas.join('')}</ul
   lista.innerHTML = MODELOS.map(m => `<a href="#${m.slug}"><i ${fundo(m.fotos[0])}></i><b>${esc(m.nome)}</b><span>${conta(m) || CATEGORIAS[m.cat][0]}</span></a>`).join('');
   $('abreIndice').addEventListener('click', () => {
     lista.querySelectorAll('[data-bg]').forEach(x => { x.style.backgroundImage = `url(${x.dataset.bg})`; x.removeAttribute('data-bg'); });
-    $('indice').showModal();
+    abrirJanela($('indice'));
   });
   $('fechaIndice').addEventListener('click', () => $('indice').close());
   $('indice').addEventListener('click', e => { if (e.target === $('indice')) $('indice').close(); });

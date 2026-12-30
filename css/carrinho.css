@@ -26,6 +26,8 @@
 .ped-topo { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px 12px 24px; border-bottom: 1px solid #eceef4; }
 .ped-topo h2, .pg .ped-topo h2 { margin: 0; font-size: 1.5rem; color: var(--navy); }
 .ped-corpo { overflow-y: auto; padding: 20px 24px 24px; }
+.ped-tirado:not(:empty) { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 24px; background: var(--cream); color: var(--navy); }
+.ped-tirado .ped-link { min-height: 44px; }
 .ped-vazio { padding: 24px 0; text-align: center; }
 .ped table { width: 100%; border-collapse: collapse; }
 .ped th { font-size: .82rem; font-weight: 500; color: var(--muted); text-align: left; padding: 0 0 8px; }

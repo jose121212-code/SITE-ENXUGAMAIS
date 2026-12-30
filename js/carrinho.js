@@ -1,5 +1,33 @@
 // Carrinho ("Meu pedido"): o lojista junta produtos e quantidades e manda a lista pronta pelo WhatsApp.
 // A lista fica guardada só no aparelho dele (localStorage).
+// Janelas: o "voltar" do celular fecha a janela aberta em vez de sair da página.
+// Cada janela aberta põe uma entrada no histórico; fechar por outro caminho tira essa entrada.
+const abrirJanela = (() => {
+  const abertas = [];
+  let voltando = 0, porLink = false;
+  document.addEventListener('click', e => { porLink = !!e.target.closest?.('dialog a[href]:not([target])'); }, true);
+  addEventListener('popstate', e => {
+    if (voltando) voltando--;
+    else if (abertas.length) abertas.pop().close();
+    else if (e.state?.janela) history.back(); // entrada que sobrou de uma janela já fechada
+    else return;
+    e.stopImmediatePropagation(); // a página não mudou
+  }, true);
+  return d => {
+    if (d.open) return;
+    d.showModal(); abertas.push(d);
+    history.pushState({ janela: true }, '');
+    if (d.dataset.janela) return;
+    d.dataset.janela = 1;
+    d.addEventListener('close', () => {
+      const i = abertas.indexOf(d);
+      if (i < 0) return;
+      abertas.splice(i, 1);
+      if (!porLink && history.state?.janela) { voltando++; history.back(); } // o link já leva para outro lugar
+    });
+  };
+})();
+
 const Pedido = (() => {
   const raiz = document.currentScript.getAttribute('src').replace('js/carrinho.js', '');
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
@@ -97,6 +125,7 @@ const Pedido = (() => {
   // Janela "Meu pedido"
   const dlg = el('dialog', 'ped'); dlg.setAttribute('aria-labelledby', 'pedTitulo');
   dlg.innerHTML = `<div class="ped-topo"><h2 id="pedTitulo">Meu pedido</h2><button type="button" class="lb-close" aria-label="Fechar">×</button></div>
+<div class="ped-tirado" role="status"></div>
 <div class="ped-corpo">
   <div class="ped-vazio"><p>Seu pedido está vazio. Escolha um produto, informe a quantidade e toque em "Adicionar ao pedido".</p><a class="btn btn-solid" href="${raiz}index.html#produtos">Ver produtos</a></div>
   <div class="ped-cheio">
@@ -122,7 +151,7 @@ const Pedido = (() => {
   </div>
 </div>`;
   const $ = s => dlg.querySelector(s);
-  const nome = $('[name=nome]'), loja = $('[name=loja]'), cep = $('[name=cep]'), avisoCep = $('.ped-cep'), uf = $('[name=uf]'), cidade = $('[name=cidade]'), frete = $('[name=frete]');
+  const tirado = $('.ped-tirado'), nome = $('[name=nome]'), loja = $('[name=loja]'), cep = $('[name=cep]'), avisoCep = $('.ped-cep'), uf = $('[name=uf]'), cidade = $('[name=cidade]'), frete = $('[name=frete]');
   Object.keys(UFS).sort((a, b) => UFS[a].localeCompare(UFS[b], 'pt')).forEach(u => uf.append(new Option(UFS[u], u)));
 
   const abre = botao('ped-abre', '', abrir);
@@ -141,7 +170,11 @@ const Pedido = (() => {
     const menos = botao('', '−', () => muda(i.q - 1)), mais = botao('', '+', () => muda(i.q + 1));
     menos.setAttribute('aria-label', `Diminuir ${quem}`); mais.setAttribute('aria-label', `Aumentar ${quem}`);
     const passo = el('div', 'ped-passo'); passo.append(menos, n, mais); qtd.append(passo);
-    const x = botao('ped-x', '×', () => { pedido.itens.splice(pedido.itens.indexOf(i), 1); mudou(); $('.lb-close').focus(); });
+    const x = botao('ped-x', '×', () => {
+      const onde = pedido.itens.indexOf(i), volta = botao('ped-link', 'Desfazer', () => { pedido.itens.splice(onde, 0, i); tirado.replaceChildren(); mudou(); $('.lb-close').focus(); });
+      pedido.itens.splice(onde, 1); mudou();
+      tirado.replaceChildren(el('span', '', `Produto removido: ${quem}.`), volta); volta.focus();
+    });
     x.setAttribute('aria-label', `Remover ${quem}`); fora.append(x);
     tr.append(nome, qtd, fora); return tr;
   }
@@ -205,7 +238,7 @@ const Pedido = (() => {
     mostrarCidades(); mostrarFrete(); resumo();
   }
   function mudou(tudo = true) { guardar(); if (tudo) desenhar(); else resumo(); }
-  function abrir() { semCepAberto(!!pedido.uf); desenhar(); if (!dlg.open) dlg.showModal(); }
+  function abrir() { semCepAberto(!!pedido.uf); tirado.replaceChildren(); desenhar(); abrirJanela(dlg); }
 
   uf.addEventListener('change', () => { semCep(); pedido.uf = uf.value; pedido.cidade = ''; mostrarCidades(); mostrarFrete(); mudou(false); });
   for (const c of [nome, loja]) c.addEventListener('input', () => { pedido[c.name] = c.value; mudou(false); });
@@ -222,15 +255,15 @@ const Pedido = (() => {
   $('.lb-close').addEventListener('click', () => dlg.close());
   dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
   $('.ped-vazio a').addEventListener('click', () => { document.getElementById('lb')?.close(); dlg.close(); });
-  $('.ped-limpar').addEventListener('click', () => { certeza.showModal(); });
+  $('.ped-limpar').addEventListener('click', () => abrirJanela(certeza));
   $('.ped-semcep').addEventListener('click', () => { semCepAberto(true); uf.focus(); });
   // aviso no centro da tela
   const certeza = el('dialog', 'ped-certeza'); certeza.setAttribute('aria-labelledby', 'pedCerteza');
   certeza.innerHTML = '<h2 id="pedCerteza">Tirar todos os produtos do pedido?</h2><p>A lista e as quantidades serão apagadas.</p><form method="dialog"><button class="btn btn-line" autofocus>Manter pedido</button><button type="button" class="btn btn-solid">Esvaziar</button></form>';
   certeza.addEventListener('click', e => { if (e.target === certeza) certeza.close(); });
-  certeza.querySelector('.btn-solid').addEventListener('click', () => { pedido.itens = []; mudou(); certeza.close(); });
+  certeza.querySelector('.btn-solid').addEventListener('click', () => { pedido.itens = []; tirado.replaceChildren(); mudou(); certeza.close(); });
   // pedido aberto em duas abas: a outra acompanha
-  addEventListener('storage', e => { if (e.key === 'pedido') { ler(); desenhar(); } });
+  addEventListener('storage', e => { if (e.key === 'pedido') { ler(); tirado.replaceChildren(); desenhar(); } });
 
   // Segurar o + ou o − (catálogo e pedido): o número corre, cada vez mais rápido. Segurando o −, para em 1.
   let correndo, correu = false;
@@ -251,6 +284,9 @@ const Pedido = (() => {
   // o clique de soltar o botão não conta de novo
   document.addEventListener('click', e => { if (correu && e.isTrusted && e.target.closest('.mais, .ped-passo')) { e.stopPropagation(); correu = false; } }, true);
   document.addEventListener('contextmenu', e => { if (e.target.closest('.mais button, .ped-passo button')) e.preventDefault(); });
+
+  // menu do celular: a tecla Enter também abre
+  document.getElementById('menu')?.addEventListener('keydown', e => { if (e.key === 'Enter') e.target.click(); });
 
   ler();
   document.body.append(dlg, certeza);

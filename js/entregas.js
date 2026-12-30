@@ -28,7 +28,7 @@ const cartao=({t,onde})=>`<div class="car"><button type="button" data-t="${TRANS
 const jan=document.createElement('dialog');jan.className='cont';jan.setAttribute('aria-labelledby','contNome');document.body.append(jan);
 const abrir=(t,lugar)=>{
  jan.innerHTML=`<button type="button" class="cont-x" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button><p>Entrega para ${esc(lugar)}</p><h2 id="contNome">${esc(t.nome)}</h2>`+contatoDe(t,lugar);
- jan.showModal();
+ abrirJanela(jan);
 };
 res.addEventListener('click',e=>{const b=e.target.closest('.car button');if(b)abrir(TRANSPORTADORAS[b.dataset.t],cidade.value?`${cidade.value} (${sel.value})`:`${N[sel.value]} (${sel.value})`)});
 jan.addEventListener('click',e=>{if(e.target===jan||e.target.closest('.cont-x'))jan.close()}); // o fundo também fecha
