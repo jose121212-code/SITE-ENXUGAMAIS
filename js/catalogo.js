@@ -109,7 +109,7 @@ ${porCor ? fotos : ''}<ul class="linhas l${cores.length}">${linhas.join('')}</ul
     if (b) {
       const d = b.parentNode, li = b.closest('li');
       Pedido.somar(p.m, d.dataset.c, +b.dataset.d);
-      if (b.dataset.d === '1') voar(li?.querySelector('i') || a.querySelector('.foto img'));
+      if (b.dataset.d === '1' && e.isTrusted) voar(li?.querySelector('i') || a.querySelector('.foto img'));
       const pano = li?.querySelector('.ver'); if (pano) mostrarFoto(a, p.m, +pano.dataset.foto);
       return;
     }

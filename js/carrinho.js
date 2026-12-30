@@ -217,6 +217,26 @@ const Pedido = (() => {
   // pedido aberto em duas abas: a outra acompanha
   addEventListener('storage', e => { if (e.key === 'pedido') { ler(); desenhar(); } });
 
+  // Segurar o + ou o − (catálogo e pedido): o número corre, cada vez mais rápido. Segurando o −, para em 1.
+  let correndo, correu = false;
+  const parar = () => { clearTimeout(correndo); setTimeout(() => { correu = false; }, 300); };
+  document.addEventListener('pointerdown', e => {
+    const b = e.target.closest('.mais button, .ped-passo button');
+    if (!b || e.button) return;
+    clearTimeout(correndo); correu = false;
+    const n = b.parentNode.querySelector('output, input'), menos = b === b.parentNode.firstElementChild;
+    const passo = vez => {
+      if (!b.isConnected || (menos ? +n.value <= 1 : +n.value >= 9999)) return;
+      b.click(); correndo = setTimeout(passo, Math.max(35, 130 - vez * 6), vez + 1);
+    };
+    correndo = setTimeout(() => { correu = true; passo(0); }, 400);
+  });
+  for (const t of ['pointerup', 'pointercancel']) document.addEventListener(t, parar);
+  addEventListener('blur', parar);
+  // o clique de soltar o botão não conta de novo
+  document.addEventListener('click', e => { if (correu && e.isTrusted && e.target.closest('.mais, .ped-passo')) { e.stopPropagation(); correu = false; } }, true);
+  document.addEventListener('contextmenu', e => { if (e.target.closest('.mais button, .ped-passo button')) e.preventDefault(); });
+
   ler();
   document.body.append(dlg, certeza);
   addEventListener('load', () => setTimeout(listaCidades, 1500));

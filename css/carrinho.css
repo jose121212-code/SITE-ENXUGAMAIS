@@ -39,6 +39,7 @@
 .ped-item span { font-size: .85rem; color: var(--muted); }
 .ped-passo { display: inline-flex; border: 1px solid #cfd1da; vertical-align: middle; }
 .ped-passo button { width: 36px; height: 44px; padding: 0; border: 0; background: none; color: var(--navy); font-size: 1.2rem; cursor: pointer; }
+.mais button, .ped-passo button { touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .ped-passo button:hover { background: var(--cream); }
 .ped-passo input { width: 40px; border: 0; padding: 0; background: none; color: var(--ink); font: 1rem var(--font); text-align: center; appearance: textfield; -moz-appearance: textfield; }
 .ped-passo input::-webkit-inner-spin-button { display: none; }
