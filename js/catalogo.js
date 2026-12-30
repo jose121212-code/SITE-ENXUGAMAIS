@@ -4,7 +4,7 @@
   const modo = new URLSearchParams(location.search).get('pdf'), PDF = modo !== null, CEL = modo === 'cel';
   document.documentElement.classList.toggle('cel', CEL);
   const SITE = 'https://enxugamais.com';
-  const V = '?v=5'; // mudar quando as fotos forem refeitas, para o navegador do cliente não mostrar as antigas
+  const V = '?v=6e50178c'; // o montar.py troca pela versão das fotos, para o navegador do cliente não mostrar as antigas
   // no celular entram as cópias leves das fotos (ferramentas/fotos_celular.py)
   const leve = CEL || (!PDF && innerWidth < 900);
   const arq = src => (leve ? src.replace('fotos/catalogo/', 'fotos/catalogo/m/').replace('-1600', '-800') : src) + V;
