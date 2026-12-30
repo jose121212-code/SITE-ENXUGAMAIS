@@ -130,7 +130,10 @@ const PRODUTOS = [
   {"n": "Rede Pernambucana Amarelo", "c": "redes", "s": "pernambucana", "k": "rede-pernambucana-amarelo", "g": 5},
   {"n": "Rede Pernambucana Marrom", "c": "redes", "s": "pernambucana", "k": "rede-pernambucana-marrom", "g": 6},
   {"n": "Rede Pernambucana Verde", "c": "redes", "s": "pernambucana", "k": "rede-pernambucana-verde", "g": 6},
-  {"n": "Rede Pernambucana Vermelho", "c": "redes", "s": "pernambucana", "k": "rede-pernambucana-vermelho", "g": 6}
+  {"n": "Rede Pernambucana Vermelho", "c": "redes", "s": "pernambucana", "k": "rede-pernambucana-vermelho", "g": 6},
+  {"n": "Rede Bucho de Boi Bege com caramelo", "c": "redes", "s": "bucho", "k": "rede-bucho-de-boi-bege-com-caramelo", "g": 5},
+  {"n": "Rede Bucho de Boi Colorida", "c": "redes", "s": "bucho", "k": "rede-bucho-de-boi-colorida", "g": 6},
+  {"n": "Rede Bucho de Boi Laranja", "c": "redes", "s": "bucho", "k": "rede-bucho-de-boi-laranja", "g": 5}
 ];
 const CATEGORIAS = {
   mantas: ['Mantas', ['Manta Uga', 'Manta Oslo', 'Manta Tijolinho', 'Manta Crochê', 'Xale King', 'Xale Casal']],
